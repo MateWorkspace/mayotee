@@ -6,7 +6,7 @@ pub mod logger;
 pub mod permissions;
 pub mod storage;
 
-pub use app::AppContext;
+pub use app::{AppContext, AppEnv, AppInfo, CacheBackend, SmtpRelay};
 pub use claims::{AccessClaims, RefreshClaims};
 pub use entity::{
     ApiKey, BaseAuth, EmailVerification, PasswordReset, Permission, Role, RolePermission, User,
