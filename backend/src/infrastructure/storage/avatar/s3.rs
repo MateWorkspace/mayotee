@@ -4,13 +4,13 @@ use aws_sdk_s3::{Client, presigning::PresigningConfig};
 
 use crate::domain::{
     contracts::{
-        storage::{ObjectScope, ObjectStorage, StorageFuture},
+        storage::{AvatarStorage, StorageFuture},
         utility::Logger,
     },
     models::{AppContext, StorageError, logger::Meta},
 };
 
-/// Connection and naming configuration for an S3-compatible bucket.
+/// Connection and naming configuration for an S3-compatible avatar bucket.
 #[derive(Clone, Debug)]
 pub struct S3StorageConfig {
     pub bucket: String,
@@ -19,13 +19,13 @@ pub struct S3StorageConfig {
     pub presign_ttl: std::time::Duration,
 }
 
-/// Objects in an S3 bucket.
+/// Avatars in an S3 bucket.
 ///
 /// The SDK clients arrive already built: `client` points at the private endpoint
 /// for writes and deletes, while `signer` points at the public base and only signs
 /// read URLs. A signature covers the request path and `Host`, so each client must
 /// match the endpoint it is used for.
-pub struct S3ObjectStorage {
+pub struct S3AvatarStorage {
     client: Client,
     signer: Client,
     bucket: String,
@@ -35,7 +35,7 @@ pub struct S3ObjectStorage {
     logger: Arc<dyn Logger>,
 }
 
-impl S3ObjectStorage {
+impl S3AvatarStorage {
     pub fn new(
         client: Client,
         signer: Client,
@@ -53,21 +53,16 @@ impl S3ObjectStorage {
         }
     }
 
-    fn prefix(&self, scope: ObjectScope) -> &str {
-        match scope {
-            ObjectScope::Avatar => &self.avatar_prefix,
-        }
+    fn object_key(&self, key: &str) -> String {
+        object_key(&self.avatar_prefix, key)
     }
 
-    fn tag(operation: &str, scope: ObjectScope) -> String {
-        let kind = match scope {
-            ObjectScope::Avatar => "avatar",
-        };
-        format!("infrastructure/storage/{kind}/{operation}")
+    fn tag(operation: &str) -> String {
+        format!("infrastructure/storage/avatar/{operation}")
     }
 }
 
-impl ObjectStorage for S3ObjectStorage {
+impl AvatarStorage for S3AvatarStorage {
     fn configured(&self) -> bool {
         true
     }
@@ -75,21 +70,19 @@ impl ObjectStorage for S3ObjectStorage {
     fn store<'a>(
         &'a self,
         context: &'a AppContext,
-        scope: ObjectScope,
         key: &'a str,
         content: Vec<u8>,
-        content_type: &'a str,
     ) -> StorageFuture<'a, ()> {
         Box::pin(async move {
-            let object = object_key(self.prefix(scope), key);
+            let object = self.object_key(key);
             let length = content.len() as i64;
-            let tag = Self::tag("store", scope);
+            let tag = Self::tag("store");
 
             self.client
                 .put_object()
                 .bucket(&self.bucket)
                 .key(&object)
-                .content_type(content_type)
+                .content_type(content_type(key))
                 .body(content.into())
                 .content_length(length)
                 .send()
@@ -100,7 +93,7 @@ impl ObjectStorage for S3ObjectStorage {
                     self.logger.error(
                         context,
                         &tag,
-                        "object could not be stored",
+                        "avatar could not be stored",
                         Some(&Meta::from([(
                             "error_code".into(),
                             StorageError::WriteFailed.code().into(),
@@ -111,7 +104,7 @@ impl ObjectStorage for S3ObjectStorage {
                     self.logger.error(
                         context,
                         &tag,
-                        &format!("object write failed: {error}"),
+                        &format!("avatar write failed: {error}"),
                         None,
                     );
                     StorageError::WriteFailed
@@ -121,15 +114,10 @@ impl ObjectStorage for S3ObjectStorage {
         })
     }
 
-    fn remove<'a>(
-        &'a self,
-        context: &'a AppContext,
-        scope: ObjectScope,
-        key: &'a str,
-    ) -> StorageFuture<'a, ()> {
+    fn remove<'a>(&'a self, context: &'a AppContext, key: &'a str) -> StorageFuture<'a, ()> {
         Box::pin(async move {
-            let object = object_key(self.prefix(scope), key);
-            let tag = Self::tag("remove", scope);
+            let object = self.object_key(key);
+            let tag = Self::tag("remove");
 
             self.client
                 .delete_object()
@@ -141,7 +129,7 @@ impl ObjectStorage for S3ObjectStorage {
                     self.logger.error(
                         context,
                         &tag,
-                        "object could not be removed",
+                        "avatar could not be removed",
                         Some(&Meta::from([(
                             "error_code".into(),
                             StorageError::RemoveFailed.code().into(),
@@ -157,19 +145,18 @@ impl ObjectStorage for S3ObjectStorage {
     fn presigned_url<'a>(
         &'a self,
         context: &'a AppContext,
-        scope: ObjectScope,
         key: &'a str,
     ) -> StorageFuture<'a, String> {
         Box::pin(async move {
-            let object = object_key(self.prefix(scope), key);
-            let tag = Self::tag("presign", scope);
+            let object = self.object_key(key);
+            let tag = Self::tag("presign");
 
             let presigning = PresigningConfig::expires_in(self.presign_ttl).map_err(|_| {
                 let error = StorageError::PresignFailed;
                 self.logger.error(
                     context,
                     &tag,
-                    "object URL could not be presigned",
+                    "avatar URL could not be presigned",
                     Some(&Meta::from([("error_code".into(), error.code().into())])),
                 );
                 error
@@ -187,7 +174,7 @@ impl ObjectStorage for S3ObjectStorage {
                     self.logger.error(
                         context,
                         &tag,
-                        "object URL could not be presigned",
+                        "avatar URL could not be presigned",
                         Some(&Meta::from([("error_code".into(), error.code().into())])),
                     );
                     error
@@ -201,6 +188,20 @@ impl ObjectStorage for S3ObjectStorage {
 /// Join the configured folder and a key, tolerating a folder without its slash.
 fn object_key(prefix: &str, key: &str) -> String {
     format!("{}/{key}", prefix.trim_matches('/'))
+}
+
+/// Avatar keys end in the validated image extension, so the adapter owns the
+/// MIME type sent with the object.
+fn content_type(key: &str) -> &'static str {
+    match key
+        .rsplit_once('.')
+        .map(|(_, extension)| extension.to_ascii_lowercase())
+        .as_deref()
+    {
+        Some("png") => "image/png",
+        Some("jpg" | "jpeg") => "image/jpeg",
+        _ => "application/octet-stream",
+    }
 }
 
 /// Insert the public path prefix after the host.
@@ -224,12 +225,20 @@ fn with_prefix(uri: &str, prefix: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{object_key, with_prefix};
+    use super::{content_type, object_key, with_prefix};
 
     #[test]
     fn object_key_joins_folder_and_key() {
         assert_eq!(object_key("/avatars/", "one.jpg"), "avatars/one.jpg");
         assert_eq!(object_key("avatars", "one.jpg"), "avatars/one.jpg");
+    }
+
+    #[test]
+    fn content_type_follows_the_avatar_extension() {
+        assert_eq!(content_type("one.png"), "image/png");
+        assert_eq!(content_type("one.JPG"), "image/jpeg");
+        assert_eq!(content_type("one.jpeg"), "image/jpeg");
+        assert_eq!(content_type("one"), "application/octet-stream");
     }
 
     #[test]

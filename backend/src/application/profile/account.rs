@@ -12,7 +12,7 @@ use crate::{
                 password_reset::PasswordResetRepository,
                 user::{UpdateArgs, UserRepository},
             },
-            storage::{ObjectScope, ObjectStorage},
+            storage::AvatarStorage,
             utility::Logger,
             validator::{AuthValidator, UserValidator},
         },
@@ -33,7 +33,7 @@ pub struct AccountManagement {
     email_verification_cache: Arc<dyn EmailVerificationCache>,
     password_resets: Arc<dyn PasswordResetRepository>,
     password_reset_cache: Arc<dyn PasswordResetCache>,
-    storage: Arc<dyn ObjectStorage>,
+    storage: Arc<dyn AvatarStorage>,
     validator: Arc<dyn UserValidator>,
     auth_validator: Arc<dyn AuthValidator>,
     logger: Arc<dyn Logger>,
@@ -50,7 +50,7 @@ impl AccountManagement {
         email_verification_cache: Arc<dyn EmailVerificationCache>,
         password_resets: Arc<dyn PasswordResetRepository>,
         password_reset_cache: Arc<dyn PasswordResetCache>,
-        storage: Arc<dyn ObjectStorage>,
+        storage: Arc<dyn AvatarStorage>,
         validator: Arc<dyn UserValidator>,
         auth_validator: Arc<dyn AuthValidator>,
         logger: Arc<dyn Logger>,
@@ -113,11 +113,7 @@ impl AccountManagement {
         match avatar_path {
             None => None,
             Some(_) if !self.storage.configured() => None,
-            Some(key) => match self
-                .storage
-                .presigned_url(context, ObjectScope::Avatar, key)
-                .await
-            {
+            Some(key) => match self.storage.presigned_url(context, key).await {
                 Ok(url) => Some(url),
                 Err(error) => {
                     log_storage_error(self.logger.as_ref(), context, tag, &error);

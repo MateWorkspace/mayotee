@@ -1,5 +1,3 @@
-mod disabled;
-mod s3;
+mod avatar;
 
-pub use disabled::DisabledObjectStorage;
-pub use s3::{S3ObjectStorage, S3StorageConfig};
+pub use avatar::{DisabledAvatarStorage, S3AvatarStorage, S3StorageConfig};

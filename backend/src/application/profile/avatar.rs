@@ -5,7 +5,7 @@ use crate::{
     domain::{
         contracts::{
             repository::user::{UpdateArgs, UserRepository},
-            storage::{ObjectScope, ObjectStorage},
+            storage::AvatarStorage,
             utility::Logger,
         },
         models::{
@@ -24,14 +24,14 @@ const MAX_AVATAR_EDGE: u32 = 4096;
 
 pub struct AvatarManagement {
     users: Arc<dyn UserRepository>,
-    storage: Arc<dyn ObjectStorage>,
+    storage: Arc<dyn AvatarStorage>,
     logger: Arc<dyn Logger>,
 }
 
 impl AvatarManagement {
     pub fn new(
         users: Arc<dyn UserRepository>,
-        storage: Arc<dyn ObjectStorage>,
+        storage: Arc<dyn AvatarStorage>,
         logger: Arc<dyn Logger>,
     ) -> Self {
         Self {
@@ -166,21 +166,11 @@ impl ManageAvatar for AvatarManagement {
                 return Err(UsecaseError::Storage(error));
             }
             let extension = self.validated_extension(context, TAG, &input)?;
-            let content_type = match extension {
-                "png" => "image/png",
-                _ => "image/jpeg",
-            };
             let object_key = avatar_key(extension);
 
             if let Err(error) = self
                 .storage
-                .store(
-                    context,
-                    ObjectScope::Avatar,
-                    &object_key,
-                    input.content,
-                    content_type,
-                )
+                .store(context, &object_key, input.content)
                 .await
             {
                 log_storage_error(self.logger.as_ref(), context, TAG, &error);
@@ -192,19 +182,12 @@ impl ManageAvatar for AvatarManagement {
                 .await?;
 
             if let Some(previous) = previous.filter(|previous| previous != &object_key)
-                && let Err(error) = self
-                    .storage
-                    .remove(context, ObjectScope::Avatar, &previous)
-                    .await
+                && let Err(error) = self.storage.remove(context, &previous).await
             {
                 log_storage_error(self.logger.as_ref(), context, TAG, &error);
             }
 
-            let url = match self
-                .storage
-                .presigned_url(context, ObjectScope::Avatar, &object_key)
-                .await
-            {
+            let url = match self.storage.presigned_url(context, &object_key).await {
                 Ok(url) => url,
                 Err(error) => {
                     log_storage_error(self.logger.as_ref(), context, TAG, &error);
@@ -233,10 +216,7 @@ impl ManageAvatar for AvatarManagement {
             let previous = self.find_own_user(context, user_id, TAG).await?.avatar_path;
             self.set_avatar_path(context, user_id, None, TAG).await?;
             if let Some(previous) = previous
-                && let Err(error) = self
-                    .storage
-                    .remove(context, ObjectScope::Avatar, &previous)
-                    .await
+                && let Err(error) = self.storage.remove(context, &previous).await
             {
                 log_storage_error(self.logger.as_ref(), context, TAG, &error);
             }
@@ -260,11 +240,7 @@ impl ManageAvatar for AvatarManagement {
             let avatar_path = self.find_own_user(context, user_id, TAG).await?.avatar_path;
             match avatar_path {
                 None => Ok(None),
-                Some(object_key) => match self
-                    .storage
-                    .presigned_url(context, ObjectScope::Avatar, &object_key)
-                    .await
-                {
+                Some(object_key) => match self.storage.presigned_url(context, &object_key).await {
                     Ok(url) => Ok(Some(url)),
                     Err(error) => {
                         log_storage_error(self.logger.as_ref(), context, TAG, &error);
