@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crate::domain::{
     contracts::{
-        caching::{Cache, CacheKind},
+        caching::PermissionListCache,
         repository::{
             Pagination, RepositoryFuture,
             role_permission::{GrantArgs, RolePermissionRepository},
@@ -12,25 +12,24 @@ use crate::domain::{
     models::{AppContext, entity::RolePermission},
 };
 
-use super::super::shared::cache::CacheNamespace;
-
 /// Cache-aside decorator for the role-to-permission lookup.
 ///
-/// `find_by_role_slug` reads through the cache; grants and revocations invalidate
-/// the whole namespace. Reads inside a transaction bypass the cache so they never
-/// observe uncommitted state.
+/// `find_by_role_slug` reads through the permission-list cache; grants and
+/// revocations invalidate the cached lists. Reads inside a transaction bypass the
+/// cache so they never observe uncommitted state.
 pub struct CachedRolePermission {
     repository: Arc<dyn RolePermissionRepository>,
-    cache: Arc<dyn Cache>,
-    namespace: CacheNamespace,
+    permission_list: Arc<dyn PermissionListCache>,
 }
 
 impl CachedRolePermission {
-    pub fn new(repository: Arc<dyn RolePermissionRepository>, cache: Arc<dyn Cache>) -> Self {
+    pub fn new(
+        repository: Arc<dyn RolePermissionRepository>,
+        permission_list: Arc<dyn PermissionListCache>,
+    ) -> Self {
         Self {
             repository,
-            cache,
-            namespace: CacheNamespace::new("role_permission"),
+            permission_list,
         }
     }
 }
@@ -43,8 +42,9 @@ impl RolePermissionRepository for CachedRolePermission {
         input: GrantArgs,
     ) -> RepositoryFuture<'a, RolePermission> {
         Box::pin(async move {
-            let _guard = self.namespace.invalidation_guard();
-            self.repository.grant(context, tx, input).await
+            let result = self.repository.grant(context, tx, input).await;
+            self.permission_list.invalidate(context).await;
+            result
         })
     }
 
@@ -68,13 +68,8 @@ impl RolePermissionRepository for CachedRolePermission {
             return self.repository.find_by_role_slug(context, tx, role_slug);
         }
 
-        let generation = self.namespace.generation();
-        let key = self.namespace.text_key(generation, "slug", role_slug);
-
         Box::pin(async move {
-            if let Some(value) = self.cache.get(context, &key).await
-                && let Ok(permissions) = serde_json::from_slice::<Vec<String>>(&value)
-            {
+            if let Some(permissions) = self.permission_list.get(context, role_slug).await {
                 return Ok(permissions);
             }
 
@@ -82,11 +77,9 @@ impl RolePermissionRepository for CachedRolePermission {
                 .repository
                 .find_by_role_slug(context, None, role_slug)
                 .await?;
-            if let Ok(value) = serde_json::to_vec(&permissions)
-                && self.namespace.generation() == generation
-            {
-                self.cache.set(context, &key, CacheKind::List, value).await;
-            }
+            self.permission_list
+                .set(context, role_slug, &permissions)
+                .await;
 
             Ok(permissions)
         })
@@ -111,10 +104,12 @@ impl RolePermissionRepository for CachedRolePermission {
         permission_id: i64,
     ) -> RepositoryFuture<'a, ()> {
         Box::pin(async move {
-            let _guard = self.namespace.invalidation_guard();
-            self.repository
+            let result = self
+                .repository
                 .revoke(context, tx, role_id, permission_id)
-                .await
+                .await;
+            self.permission_list.invalidate(context).await;
+            result
         })
     }
 }

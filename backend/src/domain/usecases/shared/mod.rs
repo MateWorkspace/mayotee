@@ -1,3 +1,5 @@
+pub mod future;
 pub mod page;
 
-pub use page::PageSlice;
+pub use future::UsecaseFuture;
+pub use page::{Page, PageSlice};

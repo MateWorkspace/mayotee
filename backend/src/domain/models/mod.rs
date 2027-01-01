@@ -9,4 +9,4 @@ pub use claims::{AccessClaims, RefreshClaims};
 pub use entity::{
     ApiKey, BaseAuth, EmailVerification, PasswordReset, Permission, Role, RolePermission, User,
 };
-pub use error::{PasswordError, RepositoryError, TokenError};
+pub use error::{PasswordError, RepositoryError, TokenError, UsecaseError};

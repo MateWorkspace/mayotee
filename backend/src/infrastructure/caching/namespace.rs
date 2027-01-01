@@ -23,10 +23,6 @@ impl CacheNamespace {
         self.generation.load(Ordering::Acquire)
     }
 
-    pub(crate) fn invalidation_guard(&self) -> InvalidationGuard<'_> {
-        InvalidationGuard { namespace: self }
-    }
-
     pub(crate) fn text_key(&self, generation: u64, kind: &str, value: &str) -> String {
         format!(
             "mayotee:v1:{}:g{}:{}:{}",
@@ -34,23 +30,8 @@ impl CacheNamespace {
         )
     }
 
-    fn invalidate(&self) {
+    pub(crate) fn invalidate(&self) {
         self.generation.fetch_add(1, Ordering::AcqRel);
-    }
-}
-
-/// Invalidates an entity namespace when dropped.
-///
-/// Keeping this guard across the write future also covers cancellation: a dropped
-/// write future still makes cached reads unreachable. Failed writes may invalidate
-/// unnecessarily, which is safe.
-pub(crate) struct InvalidationGuard<'a> {
-    namespace: &'a CacheNamespace,
-}
-
-impl Drop for InvalidationGuard<'_> {
-    fn drop(&mut self) {
-        self.namespace.invalidate();
     }
 }
 
@@ -59,24 +40,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn invalidation_guard_advances_generation_on_drop() {
-        let namespace = CacheNamespace::new("role_permission");
+    fn invalidation_advances_generation() {
+        let namespace = CacheNamespace::new("permission_list");
         let before = namespace.generation();
 
-        {
-            let _guard = namespace.invalidation_guard();
-        }
+        namespace.invalidate();
 
         assert_eq!(namespace.generation(), before + 1);
     }
 
     #[test]
     fn keys_are_scoped_by_entity_and_generation() {
-        let namespace = CacheNamespace::new("role_permission");
+        let namespace = CacheNamespace::new("permission_list");
         let key = namespace.text_key(1, "slug", "admin");
         let other = namespace.text_key(2, "slug", "admin");
 
-        assert!(key.contains("role_permission"));
+        assert!(key.contains("permission_list"));
         assert!(key.contains("admin"));
         assert_ne!(key, other);
     }

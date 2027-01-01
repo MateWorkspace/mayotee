@@ -1,3 +1,10 @@
+/// Offset pagination requested by a caller.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub struct Page {
+    pub limit: u32,
+    pub offset: u32,
+}
+
 /// One page of results, plus how many rows the filter matches in total.
 ///
 /// The total comes from the same `WHERE` clause as the page, so a caller can
