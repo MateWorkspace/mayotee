@@ -6,7 +6,6 @@ use super::StorageFuture;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ObjectScope {
     Avatar,
-    ProductImage,
 }
 
 /// Objects in a bucket: put bytes, remove them, and sign a URL that reads them back.
