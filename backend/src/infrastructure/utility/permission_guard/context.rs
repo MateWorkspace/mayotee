@@ -22,6 +22,15 @@ impl PermissionGuard for ContextPermission {
                 .any(|granted| granted.slug == required.slug)
         })
     }
+
+    fn check_slugs(&self, context: &AppContext, required: &[&str]) -> bool {
+        required.iter().all(|required| {
+            context
+                .permissions
+                .iter()
+                .any(|granted| granted.slug == *required)
+        })
+    }
 }
 
 #[cfg(test)]

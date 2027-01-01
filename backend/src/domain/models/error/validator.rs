@@ -1,0 +1,102 @@
+use std::{error::Error as StdError, fmt};
+
+/// Validation failures with stable diagnostic codes.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ValidatorError {
+    UsernameTooShort,
+    UsernameTooLong,
+    UsernameInvalid,
+
+    PasswordTooShort,
+    PasswordTooLong,
+    PasswordMissingUppercase,
+    PasswordMissingLowercase,
+    PasswordMissingDigit,
+    PasswordMissingSymbol,
+
+    RoleSlugTooShort,
+    RoleSlugTooLong,
+    RoleSlugInvalid,
+    RoleNameTooShort,
+    RoleNameTooLong,
+    RoleNameInvalid,
+    RoleDescriptionTooLong,
+
+    UserNameTooShort,
+    UserNameTooLong,
+    UserNameInvalid,
+    UserBioTooLong,
+
+    ApiKeyNameTooShort,
+    ApiKeyNameTooLong,
+    ApiKeyNameInvalid,
+    ApiKeyDescriptionTooLong,
+
+    EmailOtpFormatInvalid,
+}
+
+impl ValidatorError {
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::UsernameTooShort => "AUTH_USERNAME_TOO_SHORT",
+            Self::UsernameTooLong => "AUTH_USERNAME_TOO_LONG",
+            Self::UsernameInvalid => "AUTH_USERNAME_INVALID",
+            Self::PasswordTooShort => "AUTH_PASSWORD_TOO_SHORT",
+            Self::PasswordTooLong => "AUTH_PASSWORD_TOO_LONG",
+            Self::PasswordMissingUppercase => "AUTH_PASSWORD_MISSING_UPPERCASE",
+            Self::PasswordMissingLowercase => "AUTH_PASSWORD_MISSING_LOWERCASE",
+            Self::PasswordMissingDigit => "AUTH_PASSWORD_MISSING_DIGIT",
+            Self::PasswordMissingSymbol => "AUTH_PASSWORD_MISSING_SYMBOL",
+            Self::RoleSlugTooShort => "ROLE_SLUG_TOO_SHORT",
+            Self::RoleSlugTooLong => "ROLE_SLUG_TOO_LONG",
+            Self::RoleSlugInvalid => "ROLE_SLUG_INVALID",
+            Self::RoleNameTooShort => "ROLE_NAME_TOO_SHORT",
+            Self::RoleNameTooLong => "ROLE_NAME_TOO_LONG",
+            Self::RoleNameInvalid => "ROLE_NAME_INVALID",
+            Self::RoleDescriptionTooLong => "ROLE_DESCRIPTION_TOO_LONG",
+            Self::UserNameTooShort => "USER_NAME_TOO_SHORT",
+            Self::UserNameTooLong => "USER_NAME_TOO_LONG",
+            Self::UserNameInvalid => "USER_NAME_INVALID",
+            Self::UserBioTooLong => "USER_BIO_TOO_LONG",
+            Self::ApiKeyNameTooShort => "API_KEY_NAME_TOO_SHORT",
+            Self::ApiKeyNameTooLong => "API_KEY_NAME_TOO_LONG",
+            Self::ApiKeyNameInvalid => "API_KEY_NAME_INVALID",
+            Self::ApiKeyDescriptionTooLong => "API_KEY_DESCRIPTION_TOO_LONG",
+            Self::EmailOtpFormatInvalid => "EMAIL_OTP_FORMAT_INVALID",
+        }
+    }
+}
+
+impl fmt::Display for ValidatorError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::UsernameTooShort => "username is too short",
+            Self::UsernameTooLong => "username is too long",
+            Self::UsernameInvalid => "username contains unsupported characters",
+            Self::PasswordTooShort => "password is too short",
+            Self::PasswordTooLong => "password is too long",
+            Self::PasswordMissingUppercase => "password must contain an uppercase letter",
+            Self::PasswordMissingLowercase => "password must contain a lowercase letter",
+            Self::PasswordMissingDigit => "password must contain a digit",
+            Self::PasswordMissingSymbol => "password must contain a symbol",
+            Self::RoleSlugTooShort => "role slug is too short",
+            Self::RoleSlugTooLong => "role slug is too long",
+            Self::RoleSlugInvalid => "role slug format is invalid",
+            Self::RoleNameTooShort => "role name is too short",
+            Self::RoleNameTooLong => "role name is too long",
+            Self::RoleNameInvalid => "role name is invalid",
+            Self::RoleDescriptionTooLong => "role description is too long",
+            Self::UserNameTooShort => "user name is too short",
+            Self::UserNameTooLong => "user name is too long",
+            Self::UserNameInvalid => "user name is invalid",
+            Self::UserBioTooLong => "user bio is too long",
+            Self::ApiKeyNameTooShort => "api key name is too short",
+            Self::ApiKeyNameTooLong => "api key name is too long",
+            Self::ApiKeyNameInvalid => "api key name is invalid",
+            Self::ApiKeyDescriptionTooLong => "api key description is too long",
+            Self::EmailOtpFormatInvalid => "email verification code must be six digits",
+        })
+    }
+}
+
+impl StdError for ValidatorError {}

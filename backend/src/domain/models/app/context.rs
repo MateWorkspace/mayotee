@@ -16,3 +16,10 @@ pub struct AppContext {
     pub access: Option<AccessClaims>,
     pub permissions: Vec<Permission>,
 }
+
+impl AppContext {
+    /// The acting user id, present only for an authenticated context.
+    pub fn actor_id(&self) -> Option<i64> {
+        self.access.as_ref().map(|access| access.user_id)
+    }
+}
