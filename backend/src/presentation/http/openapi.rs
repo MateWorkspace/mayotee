@@ -25,6 +25,7 @@ use crate::{
         (name = "Version", description = "Build metadata for the running API."),
         (name = "Auth", description = "Sign-in, token refresh, and password recovery."),
         (name = "Profile", description = "The signed-in caller's own account, avatar, API keys, and email verification."),
+        (name = "API keys", description = "Long-lived credentials for scripts and integrations."),
         (name = "Roles", description = "Roles and their permission grants."),
         (name = "Permissions", description = "The read-only permission catalog."),
         (name = "Users", description = "User accounts and their credentials.")
@@ -70,10 +71,11 @@ pub fn document(app_info: &AppInfo, public_api_base_url: &str) -> OpenApiDocumen
 
 /// The tag names used by the handler annotations.
 #[allow(dead_code)]
-pub const TAGS: [&str; 6] = [
+pub const TAGS: [&str; 7] = [
     "Version",
     "Auth",
     "Profile",
+    "API keys",
     "Roles",
     "Permissions",
     "Users",

@@ -14,7 +14,7 @@ use std::sync::Arc;
 use crate::domain::{
     models::AppInfo,
     usecases::{
-        admin::{ManagePermission, ManageRole, ManageRolePermission, ManageUser},
+        admin::{ManageApiKey, ManagePermission, ManageRole, ManageRolePermission, ManageUser},
         auth::{ApiKeyAuth, PasswordReset, Session},
         misc::CreateAppContext,
         profile::{
@@ -40,6 +40,7 @@ pub struct Dependencies {
     pub password_reset: Arc<dyn PasswordReset>,
     pub validate_api_key: Arc<dyn ApiKeyAuth>,
 
+    pub manage_api_key: Arc<dyn ManageApiKey>,
     pub manage_role: Arc<dyn ManageRole>,
     pub manage_role_permission: Arc<dyn ManageRolePermission>,
     pub manage_permission: Arc<dyn ManagePermission>,

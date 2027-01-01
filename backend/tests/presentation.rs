@@ -15,7 +15,8 @@ use backend::{
         usecases::{
             PageSlice, UsecaseFuture,
             admin::{
-                ManagePermission, ManageRole, ManageRolePermission, ManageUser,
+                CreateApiKey, ListApiKeys, ListUserApiKeys, ManageApiKey, ManagePermission,
+                ManageRole, ManageRolePermission, ManageUser, SetApiKeyActive,
                 permission::{ListPermissions, PermissionGroup},
                 role::{CreateRole, ListRoles, UpdateRole},
                 role_permission::GrantPermission,
@@ -152,7 +153,7 @@ impl StubSession {
                 username: claims.username,
                 email: claims.email,
             },
-            permissions: vec![permission("role:list")],
+            permissions: vec![permission("role:list"), permission("apikey:list")],
         }
     }
 }
@@ -272,6 +273,54 @@ impl ApiKeyAuth for StubApiKeyAuth {
                 Err(UsecaseError::Unauthorized)
             }
         })
+    }
+}
+
+struct StubManageApiKey;
+
+impl ManageApiKey for StubManageApiKey {
+    fn list_api_keys<'a>(
+        &'a self,
+        _: &'a AppContext,
+        _: ListApiKeys,
+    ) -> UsecaseFuture<'a, PageSlice<ApiKey>> {
+        empty_page()
+    }
+
+    fn list_user_api_keys<'a>(
+        &'a self,
+        _: &'a AppContext,
+        _: ListUserApiKeys,
+    ) -> UsecaseFuture<'a, PageSlice<ApiKey>> {
+        empty_page()
+    }
+
+    fn create_api_key<'a>(
+        &'a self,
+        _: &'a AppContext,
+        _: CreateApiKey,
+    ) -> UsecaseFuture<'a, backend::domain::usecases::auth::IssuedApiKey> {
+        unreachable_repository()
+    }
+
+    fn rotate_api_key<'a>(
+        &'a self,
+        _: &'a AppContext,
+        _: i64,
+    ) -> UsecaseFuture<'a, backend::domain::usecases::auth::IssuedApiKey> {
+        unreachable_repository()
+    }
+
+    fn set_api_key_active<'a>(
+        &'a self,
+        _: &'a AppContext,
+        _: SetApiKeyActive,
+    ) -> UsecaseFuture<'a, ApiKey> {
+        unreachable_repository()
+    }
+
+    fn delete_api_key<'a>(&'a self, _: &'a AppContext, _: i64) -> UsecaseFuture<'a, ()> {
+        unreachable_repository()
     }
 }
 
@@ -539,6 +588,7 @@ fn stub_app() -> axum::Router {
             session: Arc::new(StubSession),
             password_reset: Arc::new(StubPasswordReset),
             validate_api_key: Arc::new(StubApiKeyAuth),
+            manage_api_key: Arc::new(StubManageApiKey),
             manage_role: Arc::new(StubRole),
             manage_role_permission: Arc::new(StubRolePermission),
             manage_permission: Arc::new(StubPermission),
@@ -603,7 +653,7 @@ async fn openapi_document_covers_every_operation() {
 
     assert_eq!(status, StatusCode::OK);
     let operations = operations(&document);
-    assert_eq!(operations.len(), 35, "operations: {operations:#?}");
+    assert_eq!(operations.len(), 41, "operations: {operations:#?}");
 
     for expected in [
         "GET /v1/version",
@@ -626,6 +676,12 @@ async fn openapi_document_covers_every_operation() {
         "POST /v1/profile/api-keys/{id}/rotate",
         "POST /v1/profile/email/verification",
         "POST /v1/profile/email/verification/verify",
+        "GET /v1/api-keys",
+        "POST /v1/api-keys",
+        "GET /v1/users/{id}/api-keys",
+        "PATCH /v1/api-keys/{id}",
+        "DELETE /v1/api-keys/{id}",
+        "POST /v1/api-keys/{id}/rotate",
         "GET /v1/roles",
         "POST /v1/roles",
         "PATCH /v1/roles/{id}",
@@ -648,7 +704,7 @@ async fn openapi_document_covers_every_operation() {
         );
     }
 
-    assert_eq!(document["tags"].as_array().expect("tags").len(), 6);
+    assert_eq!(document["tags"].as_array().expect("tags").len(), 7);
     assert!(document["components"]["securitySchemes"]["bearer"].is_object());
     assert!(document["components"]["securitySchemes"]["apiKey"].is_object());
     assert_eq!(
@@ -715,7 +771,7 @@ async fn public_routes_return_metadata_and_sessions() {
     assert_eq!(session["refresh_token"], "refresh");
     assert_eq!(session["user"]["username"], "ada");
     assert_eq!(session["user"]["email"], "ada@example.test");
-    assert_eq!(session["permissions"], json!(["role:list"]));
+    assert_eq!(session["permissions"], json!(["role:list", "apikey:list"]));
     assert!(session["user"].get("role").is_none());
 }
 
@@ -810,6 +866,8 @@ async fn list_queries_and_paths_are_parsed() {
     for path in [
         "/v1/roles",
         "/v1/roles?limit=5&offset=0&is_default=true",
+        "/v1/api-keys?limit=5&name_contains=prod",
+        "/v1/users/1/api-keys?limit=5",
         "/v1/permissions?limit=5",
         "/v1/users?limit=5&is_active=true&search=ada",
         "/v1/profile/api-keys?limit=5",
