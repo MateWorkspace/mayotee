@@ -1,0 +1,129 @@
+use std::fmt;
+
+use crate::domain::{
+    contracts::utility::transactor::TransactionContext,
+    models::{AppContext, entity::BaseAuth},
+};
+
+use super::RepositoryFuture;
+
+/// Persistence for username/password credentials.
+///
+/// Each user has at most one credential record. A duplicate username, email, or
+/// user link is reported as `BASE_AUTH_USERNAME_CONFLICT`,
+/// `BASE_AUTH_EMAIL_CONFLICT`, or `BASE_AUTH_USER_CONFLICT`; a missing record is
+/// `BASE_AUTH_NOT_FOUND`. Implementations never log the password hash.
+pub trait BaseAuthRepository: Send + Sync {
+    fn create<'a>(
+        &'a self,
+        context: &'a AppContext,
+        tx: Option<&'a mut dyn TransactionContext>,
+        input: CreateArgs,
+    ) -> RepositoryFuture<'a, BaseAuth>;
+
+    fn find_by_id<'a>(
+        &'a self,
+        context: &'a AppContext,
+        tx: Option<&'a mut dyn TransactionContext>,
+        id: i64,
+    ) -> RepositoryFuture<'a, Option<BaseAuth>>;
+
+    fn find_by_user_id<'a>(
+        &'a self,
+        context: &'a AppContext,
+        tx: Option<&'a mut dyn TransactionContext>,
+        user_id: i64,
+    ) -> RepositoryFuture<'a, Option<BaseAuth>>;
+
+    /// Resolve a sign-in identifier: username or verified email.
+    ///
+    /// Email matching is case-insensitive. An unverified email is never a login
+    /// identifier.
+    fn find_by_login<'a>(
+        &'a self,
+        context: &'a AppContext,
+        tx: Option<&'a mut dyn TransactionContext>,
+        identifier: &'a str,
+    ) -> RepositoryFuture<'a, Option<BaseAuth>>;
+
+    /// Resolve a password-reset identifier: username or verified email.
+    fn find_for_password_reset<'a>(
+        &'a self,
+        context: &'a AppContext,
+        tx: Option<&'a mut dyn TransactionContext>,
+        identifier: &'a str,
+    ) -> RepositoryFuture<'a, Option<BaseAuth>>;
+
+    fn update<'a>(
+        &'a self,
+        context: &'a AppContext,
+        tx: Option<&'a mut dyn TransactionContext>,
+        id: i64,
+        changes: UpdateArgs,
+    ) -> RepositoryFuture<'a, BaseAuth>;
+
+    /// Mark the email verified.
+    fn mark_email_verified<'a>(
+        &'a self,
+        context: &'a AppContext,
+        tx: Option<&'a mut dyn TransactionContext>,
+        id: i64,
+        updated_by: Option<i64>,
+    ) -> RepositoryFuture<'a, BaseAuth>;
+
+    fn delete<'a>(
+        &'a self,
+        context: &'a AppContext,
+        tx: Option<&'a mut dyn TransactionContext>,
+        id: i64,
+    ) -> RepositoryFuture<'a, ()>;
+}
+
+#[derive(Clone, Eq, PartialEq)]
+pub struct CreateArgs {
+    pub user_id: i64,
+    pub username: String,
+    pub password_hash: String,
+    pub email: Option<String>,
+    pub created_by: Option<i64>,
+}
+
+/// Fields left `None` are unchanged.
+///
+/// `email` is nullable in the schema, so `None` cannot mean both "leave it" and
+/// "clear it". The `clear_email` flag carries the second meaning: an absent value
+/// and an emptied field are different requests.
+#[derive(Clone, Eq, PartialEq)]
+pub struct UpdateArgs {
+    pub username: Option<String>,
+    pub password_hash: Option<String>,
+    pub email: Option<String>,
+    pub clear_email: bool,
+    pub is_email_verified: Option<bool>,
+    pub updated_by: Option<i64>,
+}
+
+impl fmt::Debug for CreateArgs {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("CreateArgs")
+            .field("user_id", &self.user_id)
+            .field("username", &self.username)
+            .field("email", &self.email)
+            .field("created_by", &self.created_by)
+            .finish_non_exhaustive()
+    }
+}
+
+impl fmt::Debug for UpdateArgs {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("UpdateArgs")
+            .field("username", &self.username)
+            .field("email", &self.email)
+            .field("clear_email", &self.clear_email)
+            .field("is_email_verified", &self.is_email_verified)
+            .field("updated_by", &self.updated_by)
+            .finish_non_exhaustive()
+    }
+}

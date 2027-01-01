@@ -1,0 +1,67 @@
+{
+  "version": "4.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "relationshipMode": "All",
+    "tablePositions": [
+      {
+        "name": "roles",
+        "schemaName": "public",
+        "x": -4.028378151269635,
+        "y": 10.801952839643405
+      },
+      {
+        "name": "permissions",
+        "schemaName": "public",
+        "x": -4.028378151269635,
+        "y": 381.1956872979671
+      },
+      {
+        "name": "role_permission",
+        "schemaName": "public",
+        "x": -347.4075403794305,
+        "y": 279.4887414282373
+      },
+      {
+        "name": "users",
+        "schemaName": "public",
+        "x": 351.3729359085645,
+        "y": 227.6404350310307
+      },
+      {
+        "name": "api_keys",
+        "schemaName": "public",
+        "x": 714.1704227612037,
+        "y": 683.4439505228722
+      },
+      {
+        "name": "base_auths",
+        "schemaName": "public",
+        "x": 337.2720872022991,
+        "y": 683.4439505228722
+      },
+      {
+        "name": "email_verifications",
+        "schemaName": "public",
+        "x": 338.4978849036552,
+        "y": 1055.32327845716
+      },
+      {
+        "name": "password_resets",
+        "schemaName": "public",
+        "x": 338.4978849036552,
+        "y": 1395.7158123716697
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [],
+    "elementPositions": [],
+    "groupCollapseStates": [],
+    "linkPaths": []
+  },
+  "views": {}
+}
