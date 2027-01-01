@@ -56,7 +56,7 @@ pub struct Application {
 }
 
 pub fn build(infrastructure: Infrastructure, logger: Arc<dyn Logger>, env: &AppEnv) -> Application {
-    let transactor = Arc::new(PgTransactor::new(infrastructure.pool.clone()));
+    let transactor = PgTransactor::new(infrastructure.pool.clone());
     let password: Arc<dyn Password> = Arc::new(BcryptPassword::new(env.auth_bcrypt_cost));
     let token: Arc<dyn Token> = Arc::new(JwtToken::new(
         env.auth_access_secret.clone(),

@@ -35,15 +35,14 @@ use crate::{
             admin::user::{CreateUser, ListUsers, ManageUser, UpdateUser},
         },
     },
-    infrastructure::utility::transactor::PgTransactor,
 };
 
-pub struct UserManagement {
+pub struct UserManagement<T: Transactor> {
     users: Arc<dyn UserRepository>,
     base_auths: Arc<dyn BaseAuthRepository>,
     api_keys: Arc<dyn ApiKeyRepository>,
     api_key_cache: Arc<dyn ApiKeyClaimsCache>,
-    transactor: Arc<PgTransactor>,
+    transactor: T,
     permission_guard: Arc<dyn PermissionGuard>,
     auth_validator: Arc<dyn AuthValidator>,
     user_validator: Arc<dyn UserValidator>,
@@ -51,14 +50,14 @@ pub struct UserManagement {
     logger: Arc<dyn Logger>,
 }
 
-impl UserManagement {
+impl<T: Transactor> UserManagement<T> {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         users: Arc<dyn UserRepository>,
         base_auths: Arc<dyn BaseAuthRepository>,
         api_keys: Arc<dyn ApiKeyRepository>,
         api_key_cache: Arc<dyn ApiKeyClaimsCache>,
-        transactor: Arc<PgTransactor>,
+        transactor: T,
         permission_guard: Arc<dyn PermissionGuard>,
         auth_validator: Arc<dyn AuthValidator>,
         user_validator: Arc<dyn UserValidator>,
@@ -98,7 +97,7 @@ impl UserManagement {
     }
 }
 
-impl ManageUser for UserManagement {
+impl<T: Transactor> ManageUser for UserManagement<T> {
     fn create_user<'a>(
         &'a self,
         context: &'a AppContext,

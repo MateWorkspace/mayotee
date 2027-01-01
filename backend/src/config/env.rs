@@ -146,7 +146,11 @@ fn parse_dotenv(reader: impl Read) -> Result<HashMap<String, String>, LoadError>
         .collect()
 }
 
-fn from_sources(
+/// Parse configuration from file values and an explicit process lookup.
+///
+/// Keeping the lookup injectable makes configuration parsing deterministic in
+/// tests without mutating process-global environment variables.
+pub fn from_sources(
     values: &HashMap<String, String>,
     process: impl Fn(&'static str) -> Result<Option<String>, LoadError>,
 ) -> Result<AppEnv, LoadError> {
