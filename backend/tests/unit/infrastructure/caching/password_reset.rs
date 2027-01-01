@@ -15,6 +15,7 @@ async fn password_reset_state_round_trips_and_uses_its_kind() {
         std::sync::Arc::new(cache.clone()),
         std::sync::Arc::new(MockLogger::new()),
         Duration::from_secs(60),
+        "mayotee:v1",
     );
     let context = authenticated_context(&[]);
     let state = PasswordResetState {

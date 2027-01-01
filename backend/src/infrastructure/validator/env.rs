@@ -237,6 +237,7 @@ impl EnvValidator for EnvironmentValidator {
             ));
         }
         self.nonblank("auth_access_secret", &env.auth_access_secret)?;
+        self.nonblank("cache_namespace", &env.cache_namespace)?;
         if env.auth_bcrypt_cost == 0 {
             return Err(Self::error(
                 "auth_bcrypt_cost",

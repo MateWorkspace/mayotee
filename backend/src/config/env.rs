@@ -33,7 +33,10 @@ const CACHE_BACKEND: &str = "MAYOTEE_CACHE_BACKEND";
 const CACHE_MAX_CAPACITY: &str = "MAYOTEE_CACHE_MAX_CAPACITY";
 const CACHE_INDIVIDUAL_TTL: &str = "MAYOTEE_CACHE_INDIVIDUAL_TTL_MS";
 const CACHE_LIST_TTL: &str = "MAYOTEE_CACHE_LIST_TTL_MS";
+const CACHE_NAMESPACE: &str = "MAYOTEE_CACHE_NAMESPACE";
 const REDIS_URL: &str = "MAYOTEE_REDIS_URL";
+const REDIS_PASSWORD: &str = "MAYOTEE_REDIS_PASSWORD";
+const REDIS_DATABASE: &str = "MAYOTEE_REDIS_DATABASE";
 const LOGGER_FORMAT: &str = "MAYOTEE_LOGGER_FORMAT";
 const LOGGER_LEVEL: &str = "MAYOTEE_LOGGER_LEVEL";
 const AUTH_ACCESS_SECRET: &str = "MAYOTEE_AUTH_ACCESS_SECRET";
@@ -81,7 +84,10 @@ const DEFAULT_CACHE_BACKEND: &str = "moka";
 const DEFAULT_CACHE_MAX_CAPACITY: &str = "10000";
 const DEFAULT_CACHE_INDIVIDUAL_TTL: &str = "60000";
 const DEFAULT_CACHE_LIST_TTL: &str = "10000";
+const DEFAULT_CACHE_NAMESPACE: &str = "mayotee:v1";
 const DEFAULT_REDIS_URL: &str = "redis://127.0.0.1:6379";
+const DEFAULT_REDIS_PASSWORD: &str = "";
+const DEFAULT_REDIS_DATABASE: &str = "0";
 const DEFAULT_AUTH_ACCESS_TTL: &str = "900000";
 const DEFAULT_AUTH_REFRESH_TTL: &str = "86400000";
 const DEFAULT_AUTH_BCRYPT_COST: &str = "12";
@@ -112,6 +118,12 @@ const DEFAULT_PASSWORD_RESET_OTP_RESEND_AFTER: &str = "30s";
 /// Load an optional `.env` from the working directory.
 pub fn load() -> Result<AppEnv, LoadError> {
     load_from_path(".env")
+}
+
+/// Parse only the supplied environment file, ignoring process environment values.
+pub fn load_file(path: impl AsRef<Path>) -> Result<AppEnv, LoadError> {
+    let values = read_dotenv(path.as_ref())?;
+    from_sources(&values, |_| Ok(None))
 }
 
 /// Same as `load`, with an explicit optional `.env` path for tooling or deployment.
@@ -210,6 +222,8 @@ pub fn from_sources(
     )?;
     let cache_list_ttl =
         parse_ms_duration(CACHE_LIST_TTL, get(CACHE_LIST_TTL, DEFAULT_CACHE_LIST_TTL)?)?;
+    let redis_password_value = get(REDIS_PASSWORD, DEFAULT_REDIS_PASSWORD)?;
+    let redis_database = parse_u32(REDIS_DATABASE, get(REDIS_DATABASE, DEFAULT_REDIS_DATABASE)?)?;
 
     let auth_access_ttl = parse_ms_duration(
         AUTH_ACCESS_TTL,
@@ -302,7 +316,10 @@ pub fn from_sources(
         cache_max_capacity,
         cache_individual_ttl,
         cache_list_ttl,
+        cache_namespace: get(CACHE_NAMESPACE, DEFAULT_CACHE_NAMESPACE)?,
         redis_url: get(REDIS_URL, DEFAULT_REDIS_URL)?,
+        redis_password: (!redis_password_value.is_empty()).then_some(redis_password_value),
+        redis_database,
         auth_access_secret: get(AUTH_ACCESS_SECRET, "")?,
         auth_access_ttl,
         auth_refresh_ttl,

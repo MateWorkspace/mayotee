@@ -94,6 +94,7 @@ pub fn build(drivers: &Drivers, env: &AppEnv) -> Infrastructure {
         cache.clone(),
         logger.clone(),
         env.cache_list_ttl,
+        env.cache_namespace.clone(),
     ));
     let role_permissions: Arc<dyn RolePermissionRepository> = Arc::new(CachedRolePermission::new(
         Arc::new(PostgresRolePermission::new(pool.clone(), logger.clone())),
@@ -104,14 +105,20 @@ pub fn build(drivers: &Drivers, env: &AppEnv) -> Infrastructure {
         cache.clone(),
         logger.clone(),
         env.auth_api_key_cache_ttl,
+        env.cache_namespace.clone(),
     ));
-    let email_verification_cache: Arc<dyn EmailVerificationCache> = Arc::new(
-        CachedEmailVerification::new(cache.clone(), logger.clone(), env.email_verif_otp_expiry),
-    );
+    let email_verification_cache: Arc<dyn EmailVerificationCache> =
+        Arc::new(CachedEmailVerification::new(
+            cache.clone(),
+            logger.clone(),
+            env.email_verif_otp_expiry,
+            env.cache_namespace.clone(),
+        ));
     let password_reset_cache: Arc<dyn PasswordResetCache> = Arc::new(CachedPasswordReset::new(
         cache,
         logger.clone(),
         env.password_reset_otp_expiry,
+        env.cache_namespace.clone(),
     ));
 
     let avatar_storage: Arc<dyn AvatarStorage> = match &drivers.object_storage {

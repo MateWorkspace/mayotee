@@ -57,15 +57,26 @@ pub struct CachedApiKeyClaims {
     cache: Arc<dyn Cache>,
     logger: Arc<dyn Logger>,
     ttl: Duration,
+    namespace: String,
 }
 
 impl CachedApiKeyClaims {
-    pub fn new(cache: Arc<dyn Cache>, logger: Arc<dyn Logger>, ttl: Duration) -> Self {
-        Self { cache, logger, ttl }
+    pub fn new(
+        cache: Arc<dyn Cache>,
+        logger: Arc<dyn Logger>,
+        ttl: Duration,
+        namespace: impl Into<String>,
+    ) -> Self {
+        Self {
+            cache,
+            logger,
+            ttl,
+            namespace: namespace.into(),
+        }
     }
 
-    fn key(key_hash: &str) -> String {
-        format!("mayotee:v1:api_key:hash:{key_hash}")
+    fn key(&self, key_hash: &str) -> String {
+        format!("{}:api_key:hash:{key_hash}", self.namespace)
     }
 
     fn warn(&self, context: &AppContext, tag: &str, message: &str) {
@@ -80,7 +91,7 @@ impl ApiKeyClaimsCache for CachedApiKeyClaims {
         context: &'a AppContext,
         key_hash: &'a str,
     ) -> CacheFuture<'a, Option<AccessClaims>> {
-        let key = Self::key(key_hash);
+        let key = self.key(key_hash);
         Box::pin(async move {
             let value = self.cache.get(context, &key).await?;
             match serde_json::from_slice::<CachedClaims>(&value) {
@@ -103,7 +114,7 @@ impl ApiKeyClaimsCache for CachedApiKeyClaims {
         key_hash: &'a str,
         claims: &'a AccessClaims,
     ) -> CacheFuture<'a, ()> {
-        let key = Self::key(key_hash);
+        let key = self.key(key_hash);
         let encoded = serde_json::to_vec(&CachedClaims::from(claims)).ok();
         Box::pin(async move {
             let Some(value) = encoded else {
@@ -122,7 +133,7 @@ impl ApiKeyClaimsCache for CachedApiKeyClaims {
     }
 
     fn remove<'a>(&'a self, context: &'a AppContext, key_hash: &'a str) -> CacheFuture<'a, ()> {
-        let key = Self::key(key_hash);
+        let key = self.key(key_hash);
         Box::pin(async move {
             self.cache.remove(context, &key).await;
         })

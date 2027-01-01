@@ -79,7 +79,10 @@ pub struct AppEnv {
     pub cache_max_capacity: u64,
     pub cache_individual_ttl: Duration,
     pub cache_list_ttl: Duration,
+    pub cache_namespace: String,
     pub redis_url: String,
+    pub redis_password: Option<String>,
+    pub redis_database: u32,
 
     pub auth_access_secret: String,
     pub auth_access_ttl: Duration,

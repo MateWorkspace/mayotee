@@ -16,6 +16,7 @@ async fn email_verification_state_round_trips_and_corruption_is_a_miss() {
         std::sync::Arc::new(cache.clone()),
         std::sync::Arc::new(logger.clone()),
         Duration::from_secs(60),
+        "mayotee:v1",
     );
     let context = authenticated_context(&[]);
     let state = EmailVerificationState {

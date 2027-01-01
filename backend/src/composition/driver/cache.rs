@@ -25,6 +25,8 @@ pub async fn connect(
         CacheBackend::Redis => Ok(Arc::new(
             RedisCache::new(
                 &env.redis_url,
+                env.redis_password.as_deref(),
+                env.redis_database,
                 env.cache_individual_ttl,
                 env.cache_list_ttl,
                 env.auth_api_key_cache_ttl,

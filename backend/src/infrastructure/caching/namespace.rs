@@ -7,13 +7,15 @@ use std::sync::atomic::{AtomicU64, Ordering};
 /// policy. Invalidation is process-local, so a multi-instance deployment relies on
 /// the TTL to bound staleness.
 pub(crate) struct CacheNamespace {
+    prefix: String,
     entity: &'static str,
     generation: AtomicU64,
 }
 
 impl CacheNamespace {
-    pub(crate) fn new(entity: &'static str) -> Self {
+    pub(crate) fn new(prefix: impl Into<String>, entity: &'static str) -> Self {
         Self {
+            prefix: prefix.into(),
             entity,
             generation: AtomicU64::new(0),
         }
@@ -25,8 +27,8 @@ impl CacheNamespace {
 
     pub(crate) fn text_key(&self, generation: u64, kind: &str, value: &str) -> String {
         format!(
-            "mayotee:v1:{}:g{}:{}:{}",
-            self.entity, generation, kind, value
+            "{}:{}:g{}:{}:{}",
+            self.prefix, self.entity, generation, kind, value
         )
     }
 
@@ -41,7 +43,7 @@ mod tests {
 
     #[test]
     fn invalidation_advances_generation() {
-        let namespace = CacheNamespace::new("permission_list");
+        let namespace = CacheNamespace::new("mayotee:v1", "permission_list");
         let before = namespace.generation();
 
         namespace.invalidate();
@@ -51,7 +53,7 @@ mod tests {
 
     #[test]
     fn keys_are_scoped_by_entity_and_generation() {
-        let namespace = CacheNamespace::new("permission_list");
+        let namespace = CacheNamespace::new("mayotee:v1", "permission_list");
         let key = namespace.text_key(1, "slug", "admin");
         let other = namespace.text_key(2, "slug", "admin");
 

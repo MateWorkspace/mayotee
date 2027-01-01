@@ -22,12 +22,17 @@ pub struct CachedPermissionList {
 }
 
 impl CachedPermissionList {
-    pub fn new(cache: Arc<dyn Cache>, logger: Arc<dyn Logger>, ttl: Duration) -> Self {
+    pub fn new(
+        cache: Arc<dyn Cache>,
+        logger: Arc<dyn Logger>,
+        ttl: Duration,
+        namespace: impl Into<String>,
+    ) -> Self {
         Self {
             cache,
             logger,
             ttl,
-            namespace: CacheNamespace::new("permission_list"),
+            namespace: CacheNamespace::new(namespace, "permission_list"),
         }
     }
 

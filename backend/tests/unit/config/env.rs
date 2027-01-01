@@ -88,3 +88,31 @@ fn s3_base_url_is_split_and_cors_origins_are_normalized() {
         vec!["https://app.test", "http://localhost:5173"]
     );
 }
+
+#[test]
+fn redis_password_database_and_cache_namespace_are_parsed() {
+    let mut values = base();
+    values.extend([
+        ("MAYOTEE_REDIS_PASSWORD".into(), "secret-auth".into()),
+        ("MAYOTEE_REDIS_DATABASE".into(), "3".into()),
+        ("MAYOTEE_CACHE_NAMESPACE".into(), "mayotee_test:v1".into()),
+    ]);
+    let env = parse(&values).unwrap();
+    assert_eq!(env.redis_password.as_deref(), Some("secret-auth"));
+    assert_eq!(env.redis_database, 3);
+    assert_eq!(env.cache_namespace, "mayotee_test:v1");
+
+    let defaults = parse(&base()).unwrap();
+    assert!(defaults.redis_password.is_none());
+    assert_eq!(defaults.redis_database, 0);
+    assert_eq!(defaults.cache_namespace, "mayotee:v1");
+}
+
+#[test]
+fn invalid_redis_database_reports_only_the_field_name() {
+    let mut values = base();
+    values.insert("MAYOTEE_REDIS_DATABASE".into(), "not-a-number".into());
+    assert_eq!(field(parse(&values)), "MAYOTEE_REDIS_DATABASE");
+    values.insert("MAYOTEE_REDIS_DATABASE".into(), "-1".into());
+    assert_eq!(field(parse(&values)), "MAYOTEE_REDIS_DATABASE");
+}

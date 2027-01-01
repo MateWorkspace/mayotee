@@ -29,6 +29,8 @@ impl RedisCache {
     #[allow(clippy::too_many_arguments)]
     pub async fn new(
         url: &str,
+        password: Option<&str>,
+        database: u32,
         individual_ttl: Duration,
         list_ttl: Duration,
         api_key_ttl: Duration,
@@ -36,7 +38,15 @@ impl RedisCache {
         password_reset_ttl: Duration,
         logger: Arc<dyn Logger>,
     ) -> Result<Self, redis::RedisError> {
-        let client = redis::Client::open(url)?;
+        let url_info: redis::ConnectionInfo = url.parse()?;
+        let mut settings = url_info
+            .redis_settings()
+            .clone()
+            .set_db(i64::from(database));
+        if let Some(password) = password {
+            settings = settings.set_password(password);
+        }
+        let client = redis::Client::open(url_info.set_redis_settings(settings))?;
         let connection = client.get_connection_manager().await?;
 
         Ok(Self {

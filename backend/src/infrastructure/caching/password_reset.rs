@@ -54,15 +54,26 @@ pub struct CachedPasswordReset {
     cache: Arc<dyn Cache>,
     logger: Arc<dyn Logger>,
     ttl: Duration,
+    namespace: String,
 }
 
 impl CachedPasswordReset {
-    pub fn new(cache: Arc<dyn Cache>, logger: Arc<dyn Logger>, ttl: Duration) -> Self {
-        Self { cache, logger, ttl }
+    pub fn new(
+        cache: Arc<dyn Cache>,
+        logger: Arc<dyn Logger>,
+        ttl: Duration,
+        namespace: impl Into<String>,
+    ) -> Self {
+        Self {
+            cache,
+            logger,
+            ttl,
+            namespace: namespace.into(),
+        }
     }
 
-    fn key(session_id: &str) -> String {
-        format!("mayotee:v1:password_reset:session:{session_id}")
+    fn key(&self, session_id: &str) -> String {
+        format!("{}:password_reset:session:{session_id}", self.namespace)
     }
 
     fn warn(&self, context: &AppContext, tag: &str, message: &str) {
@@ -77,7 +88,7 @@ impl PasswordResetCache for CachedPasswordReset {
         context: &'a AppContext,
         session_id: &'a str,
     ) -> CacheFuture<'a, Option<PasswordResetState>> {
-        let key = Self::key(session_id);
+        let key = self.key(session_id);
         Box::pin(async move {
             let value = self.cache.get(context, &key).await?;
             match serde_json::from_slice::<CachedState>(&value) {
@@ -100,7 +111,7 @@ impl PasswordResetCache for CachedPasswordReset {
         session_id: &'a str,
         state: &'a PasswordResetState,
     ) -> CacheFuture<'a, ()> {
-        let key = Self::key(session_id);
+        let key = self.key(session_id);
         let encoded = serde_json::to_vec(&CachedState::from(state)).ok();
         Box::pin(async move {
             let Some(value) = encoded else {
@@ -119,7 +130,7 @@ impl PasswordResetCache for CachedPasswordReset {
     }
 
     fn remove<'a>(&'a self, context: &'a AppContext, session_id: &'a str) -> CacheFuture<'a, ()> {
-        let key = Self::key(session_id);
+        let key = self.key(session_id);
         Box::pin(async move {
             self.cache.remove(context, &key).await;
         })

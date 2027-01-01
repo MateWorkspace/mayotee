@@ -12,6 +12,7 @@ async fn invalidation_changes_the_key_generation() {
         std::sync::Arc::new(cache.clone()),
         std::sync::Arc::new(MockLogger::new()),
         Duration::from_secs(60),
+        "mayotee:v1",
     );
     let context = authenticated_context(&[]);
     let first = vec!["user:list".to_owned()];
