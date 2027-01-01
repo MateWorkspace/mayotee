@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 aws-sdk-s3 = "1.162.0"
+axum = { version = "0.8", features = ["multipart"] }
 base64 = "0.22"
 bcrypt = "0.19"
 dotenvy = "0.15"
@@ -23,4 +24,10 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sqlx = { version = "=0.9.0", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "chrono"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+tower-http = { version = "0.6", features = ["catch-panic", "cors"] }
+utoipa = { version = "6", features = ["axum_extras"] }
+utoipa-axum = "0.3"
 uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
