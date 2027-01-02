@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "mayotee/v1/models/email_verification.proto";
+
+service ProfileEmailVerificationService {
+  rpc Send(ProfileEmailVerificationServiceSendRequest) returns (ProfileEmailVerificationServiceSendResponse);
+  rpc Verify(ProfileEmailVerificationServiceVerifyRequest) returns (ProfileEmailVerificationServiceVerifyResponse);
+}
+
+message ProfileEmailVerificationServiceSendRequest {}
+
+message ProfileEmailVerificationServiceSendResponse {
+  EmailVerificationChallenge challenge = 1;
+}
+
+message ProfileEmailVerificationServiceVerifyRequest {
+  string session_id = 1;
+  string otp = 2;
+}
+
+message ProfileEmailVerificationServiceVerifyResponse {}

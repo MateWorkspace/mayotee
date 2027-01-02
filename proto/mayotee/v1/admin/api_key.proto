@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "mayotee/v1/common.proto";
+import "mayotee/v1/models/api_key.proto";
+
+service AdminApiKeyService {
+  rpc List(AdminApiKeyServiceListRequest) returns (AdminApiKeyServiceListResponse);
+  rpc ListByUser(AdminApiKeyServiceListByUserRequest) returns (AdminApiKeyServiceListByUserResponse);
+  rpc Create(AdminApiKeyServiceCreateRequest) returns (AdminApiKeyServiceCreateResponse);
+  rpc Rotate(AdminApiKeyServiceRotateRequest) returns (AdminApiKeyServiceRotateResponse);
+  rpc SetActive(AdminApiKeyServiceSetActiveRequest) returns (AdminApiKeyServiceSetActiveResponse);
+  rpc Delete(AdminApiKeyServiceDeleteRequest) returns (AdminApiKeyServiceDeleteResponse);
+}
+
+message AdminApiKeyServiceListRequest {
+  optional string name_contains = 1;
+  PageRequest page = 2;
+}
+
+message AdminApiKeyServiceListResponse {
+  repeated ApiKey data = 1;
+  PageResponse page = 2;
+}
+
+message AdminApiKeyServiceListByUserRequest {
+  int64 user_id = 1;
+  PageRequest page = 2;
+}
+
+message AdminApiKeyServiceListByUserResponse {
+  repeated ApiKey data = 1;
+  PageResponse page = 2;
+}
+
+message AdminApiKeyServiceCreateRequest {
+  int64 user_id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message AdminApiKeyServiceCreateResponse {
+  IssuedApiKey issued = 1;
+}
+
+message AdminApiKeyServiceRotateRequest {
+  int64 id = 1;
+}
+
+message AdminApiKeyServiceRotateResponse {
+  IssuedApiKey issued = 1;
+}
+
+message AdminApiKeyServiceSetActiveRequest {
+  int64 id = 1;
+  bool is_active = 2;
+}
+
+message AdminApiKeyServiceSetActiveResponse {
+  ApiKey api_key = 1;
+}
+
+message AdminApiKeyServiceDeleteRequest {
+  int64 id = 1;
+}
+
+message AdminApiKeyServiceDeleteResponse {}

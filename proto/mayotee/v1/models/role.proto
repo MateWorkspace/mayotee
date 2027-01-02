@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "mayotee/v1/models/audit.proto";
+
+message Role {
+  int64 id = 1;
+  string slug = 2;
+  string name = 3;
+  string description = 4;
+  bool is_default = 5;
+  AuditFields audit = 6;
+}

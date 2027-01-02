@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "mayotee/v1/common.proto";
+import "mayotee/v1/models/api_key.proto";
+
+service ProfileApiKeyService {
+  rpc List(ProfileApiKeyServiceListRequest) returns (ProfileApiKeyServiceListResponse);
+  rpc Create(ProfileApiKeyServiceCreateRequest) returns (ProfileApiKeyServiceCreateResponse);
+  rpc Rotate(ProfileApiKeyServiceRotateRequest) returns (ProfileApiKeyServiceRotateResponse);
+  rpc SetActive(ProfileApiKeyServiceSetActiveRequest) returns (ProfileApiKeyServiceSetActiveResponse);
+  rpc Delete(ProfileApiKeyServiceDeleteRequest) returns (ProfileApiKeyServiceDeleteResponse);
+}
+
+message ProfileApiKeyServiceListRequest {
+  PageRequest page = 1;
+}
+
+message ProfileApiKeyServiceListResponse {
+  repeated ApiKey data = 1;
+  PageResponse page = 2;
+}
+
+message ProfileApiKeyServiceCreateRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message ProfileApiKeyServiceCreateResponse {
+  IssuedApiKey issued = 1;
+}
+
+message ProfileApiKeyServiceRotateRequest {
+  int64 id = 1;
+}
+
+message ProfileApiKeyServiceRotateResponse {
+  IssuedApiKey issued = 1;
+}
+
+message ProfileApiKeyServiceSetActiveRequest {
+  int64 id = 1;
+  bool is_active = 2;
+}
+
+message ProfileApiKeyServiceSetActiveResponse {
+  ApiKey api_key = 1;
+}
+
+message ProfileApiKeyServiceDeleteRequest {
+  int64 id = 1;
+}
+
+message ProfileApiKeyServiceDeleteResponse {}

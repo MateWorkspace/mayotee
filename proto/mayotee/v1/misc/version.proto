@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+service VersionService {
+  rpc Get(VersionServiceGetRequest) returns (VersionServiceGetResponse);
+}
+
+message VersionServiceGetRequest {}
+
+message VersionServiceGetResponse {
+  string name = 1;
+  string version = 2;
+}

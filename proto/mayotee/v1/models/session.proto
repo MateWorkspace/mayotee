@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+message SessionUser {
+  int64 id = 1;
+  string name = 2;
+  int64 role_id = 3;
+  string role_name = 4;
+  optional string username = 5;
+  optional string email = 6;
+}
+
+message SessionTokens {
+  string access_token = 1;
+  string refresh_token = 2;
+  SessionUser user = 3;
+  repeated string permissions = 4;
+}
+
+message SessionSnapshot {
+  SessionUser user = 1;
+  repeated string permissions = 2;
+}

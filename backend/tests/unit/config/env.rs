@@ -37,6 +37,7 @@ fn defaults_are_typed_and_optional_capabilities_are_disabled() {
     assert!(!env.s3_enabled());
     assert!(!env.email_verification_enabled());
     assert_eq!(env.http_addr, "0.0.0.0:8080".parse().unwrap());
+    assert_eq!(env.grpc_addr, "0.0.0.0:9090".parse().unwrap());
 }
 
 #[test]
@@ -115,4 +116,15 @@ fn invalid_redis_database_reports_only_the_field_name() {
     assert_eq!(field(parse(&values)), "MAYOTEE_REDIS_DATABASE");
     values.insert("MAYOTEE_REDIS_DATABASE".into(), "-1".into());
     assert_eq!(field(parse(&values)), "MAYOTEE_REDIS_DATABASE");
+}
+
+#[test]
+fn grpc_address_is_parsed_and_invalid_values_name_the_field() {
+    let mut values = base();
+    values.insert("MAYOTEE_GRPC_ADDR".into(), "127.0.0.1:9091".into());
+    let env = parse(&values).unwrap();
+    assert_eq!(env.grpc_addr, "127.0.0.1:9091".parse().unwrap());
+
+    values.insert("MAYOTEE_GRPC_ADDR".into(), "not-an-address".into());
+    assert_eq!(field(parse(&values)), "MAYOTEE_GRPC_ADDR");
 }

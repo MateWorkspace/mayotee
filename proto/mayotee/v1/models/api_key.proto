@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "mayotee/v1/models/audit.proto";
+
+message ApiKey {
+  int64 id = 1;
+  int64 user_id = 2;
+  string user_name = 3;
+  string name = 4;
+  string description = 5;
+  string redacted = 6;
+  bool is_active = 7;
+  AuditFields audit = 8;
+}
+
+// A newly issued key. The raw key is present only on create and rotate.
+message IssuedApiKey {
+  string key = 1;
+  ApiKey api_key = 2;
+}

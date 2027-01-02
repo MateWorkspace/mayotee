@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "mayotee/v1/common.proto";
+import "mayotee/v1/models/role.proto";
+
+service AdminRoleService {
+  rpc Create(AdminRoleServiceCreateRequest) returns (AdminRoleServiceCreateResponse);
+  rpc Update(AdminRoleServiceUpdateRequest) returns (AdminRoleServiceUpdateResponse);
+  rpc Delete(AdminRoleServiceDeleteRequest) returns (AdminRoleServiceDeleteResponse);
+  rpc List(AdminRoleServiceListRequest) returns (AdminRoleServiceListResponse);
+}
+
+message AdminRoleServiceCreateRequest {
+  string slug = 1;
+  string name = 2;
+  string description = 3;
+  bool is_default = 4;
+}
+
+message AdminRoleServiceCreateResponse {
+  Role role = 1;
+}
+
+message AdminRoleServiceUpdateRequest {
+  int64 id = 1;
+  optional string name = 2;
+  optional string description = 3;
+  optional bool is_default = 4;
+}
+
+message AdminRoleServiceUpdateResponse {
+  Role role = 1;
+}
+
+message AdminRoleServiceDeleteRequest {
+  int64 id = 1;
+}
+
+message AdminRoleServiceDeleteResponse {}
+
+message AdminRoleServiceListRequest {
+  optional bool is_default = 1;
+  optional string name_contains = 2;
+  PageRequest page = 3;
+}
+
+message AdminRoleServiceListResponse {
+  repeated Role data = 1;
+  PageResponse page = 2;
+}

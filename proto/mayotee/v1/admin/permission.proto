@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "mayotee/v1/common.proto";
+import "mayotee/v1/models/permission.proto";
+import "mayotee/v1/models/permission_group.proto";
+
+service AdminPermissionService {
+  rpc List(AdminPermissionServiceListRequest) returns (AdminPermissionServiceListResponse);
+  rpc ListGrouped(AdminPermissionServiceListGroupedRequest) returns (AdminPermissionServiceListGroupedResponse);
+}
+
+message AdminPermissionServiceListRequest {
+  optional string name_contains = 1;
+  PageRequest page = 2;
+}
+
+message AdminPermissionServiceListResponse {
+  repeated Permission data = 1;
+  PageResponse page = 2;
+}
+
+message AdminPermissionServiceListGroupedRequest {}
+
+message AdminPermissionServiceListGroupedResponse {
+  repeated PermissionGroup data = 1;
+}

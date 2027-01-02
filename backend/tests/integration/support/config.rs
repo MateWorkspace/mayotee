@@ -28,6 +28,7 @@ pub fn load() -> AppEnv {
 
     // Keep flow tests deterministic and fast while still using the real adapters.
     env.http_addr = "127.0.0.1:0".parse().unwrap();
+    env.grpc_addr = "127.0.0.1:0".parse().unwrap();
     env.shutdown_timeout = Duration::from_secs(5);
     env.auth_bcrypt_cost = 4;
 

@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "mayotee/v1/models/account.proto";
+
+// Self-service operations always target the authenticated caller.
+service ProfileAccountService {
+  rpc Get(ProfileAccountServiceGetRequest) returns (ProfileAccountServiceGetResponse);
+  rpc Update(ProfileAccountServiceUpdateRequest) returns (ProfileAccountServiceUpdateResponse);
+}
+
+message ProfileAccountServiceGetRequest {}
+
+message ProfileAccountServiceGetResponse {
+  Account account = 1;
+}
+
+message ProfileAccountServiceUpdateRequest {
+  optional string name = 1;
+  optional string bio = 2;
+  optional string username = 3;
+  optional string email = 4;
+  bool clear_email = 5;
+}
+
+message ProfileAccountServiceUpdateResponse {
+  Account account = 1;
+}

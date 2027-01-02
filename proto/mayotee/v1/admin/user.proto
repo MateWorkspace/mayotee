@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "google/protobuf/timestamp.proto";
+import "mayotee/v1/common.proto";
+import "mayotee/v1/models/user.proto";
+import "mayotee/v1/models/user_view.proto";
+
+service AdminUserService {
+  rpc Create(AdminUserServiceCreateRequest) returns (AdminUserServiceCreateResponse);
+  rpc Update(AdminUserServiceUpdateRequest) returns (AdminUserServiceUpdateResponse);
+  rpc Delete(AdminUserServiceDeleteRequest) returns (AdminUserServiceDeleteResponse);
+  rpc ResetPassword(AdminUserServiceResetPasswordRequest) returns (AdminUserServiceResetPasswordResponse);
+  rpc List(AdminUserServiceListRequest) returns (AdminUserServiceListResponse);
+  rpc Get(AdminUserServiceGetRequest) returns (AdminUserServiceGetResponse);
+}
+
+message AdminUserServiceCreateRequest {
+  int64 role_id = 1;
+  string name = 2;
+  string bio = 3;
+  optional string avatar_path = 4;
+  optional bool is_active = 5;
+  string username = 6;
+  string password = 7;
+  optional string email = 8;
+}
+
+message AdminUserServiceCreateResponse {
+  User user = 1;
+}
+
+message AdminUserServiceUpdateRequest {
+  int64 id = 1;
+  optional int64 role_id = 2;
+  optional string name = 3;
+  optional string bio = 4;
+  optional string avatar_path = 5;
+  bool clear_avatar_path = 6;
+  optional bool is_active = 7;
+  optional google.protobuf.Timestamp suspended_until = 8;
+  bool clear_suspended_until = 9;
+}
+
+message AdminUserServiceUpdateResponse {
+  User user = 1;
+}
+
+message AdminUserServiceDeleteRequest {
+  int64 id = 1;
+}
+
+message AdminUserServiceDeleteResponse {}
+
+message AdminUserServiceResetPasswordRequest {
+  int64 id = 1;
+  string new_password = 2;
+}
+
+message AdminUserServiceResetPasswordResponse {}
+
+message AdminUserServiceListRequest {
+  optional int64 role_id = 1;
+  optional bool is_active = 2;
+  optional string search = 3;
+  PageRequest page = 4;
+}
+
+message AdminUserServiceListResponse {
+  repeated UserView data = 1;
+  PageResponse page = 2;
+}
+
+message AdminUserServiceGetRequest {
+  int64 id = 1;
+}
+
+message AdminUserServiceGetResponse {
+  UserView user = 1;
+}

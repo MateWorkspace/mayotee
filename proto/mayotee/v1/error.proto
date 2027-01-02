@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+// Safe error detail attached to gRPC status responses.
+message Error {
+  string code = 1;
+  string message = 2;
+}

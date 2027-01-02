@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message Permission {
+  int64 id = 1;
+  string slug = 2;
+  string name = 3;
+  string description = 4;
+  google.protobuf.Timestamp created_at = 5;
+}

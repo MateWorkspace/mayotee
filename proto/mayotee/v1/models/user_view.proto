@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "mayotee/v1/models/user.proto";
+
+message UserView {
+  User user = 1;
+  optional string username = 2;
+  optional string email = 3;
+}

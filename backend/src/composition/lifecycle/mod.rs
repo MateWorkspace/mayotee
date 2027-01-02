@@ -18,6 +18,7 @@ pub enum LaunchError {
     Migration(sqlx::migrate::MigrateError),
     Bind(io::Error),
     Serve(io::Error),
+    GrpcServe(tonic::transport::Error),
     Stopped,
     ShutdownTimeout,
 }
@@ -28,8 +29,9 @@ impl fmt::Display for LaunchError {
             Self::Signal(_) => formatter.write_str("could not install shutdown signal handling"),
             Self::Driver(_) => formatter.write_str("could not initialize infrastructure"),
             Self::Migration(_) => formatter.write_str("could not apply schema migrations"),
-            Self::Bind(_) => formatter.write_str("could not bind the HTTP listener"),
+            Self::Bind(_) => formatter.write_str("could not bind a server listener"),
             Self::Serve(_) => formatter.write_str("HTTP server failed"),
+            Self::GrpcServe(_) => formatter.write_str("gRPC server failed"),
             Self::Stopped => formatter.write_str("HTTP server stopped unexpectedly"),
             Self::ShutdownTimeout => formatter.write_str("service shutdown exceeded its deadline"),
         }
@@ -40,6 +42,7 @@ impl Error for LaunchError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::Signal(source) | Self::Bind(source) | Self::Serve(source) => Some(source),
+            Self::GrpcServe(source) => Some(source),
             Self::Driver(source) => Some(source),
             Self::Migration(source) => Some(source),
             Self::Stopped | Self::ShutdownTimeout => None,

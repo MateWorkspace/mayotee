@@ -99,6 +99,7 @@ pub struct AppEnv {
     pub password_reset_otp_resend_after: Duration,
 
     pub http_addr: SocketAddr,
+    pub grpc_addr: SocketAddr,
     pub shutdown_timeout: Duration,
 
     pub public_api_base_url: String,

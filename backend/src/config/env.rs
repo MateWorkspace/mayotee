@@ -45,6 +45,7 @@ const AUTH_REFRESH_TTL: &str = "MAYOTEE_AUTH_REFRESH_TTL_MS";
 const AUTH_BCRYPT_COST: &str = "MAYOTEE_AUTH_BCRYPT_COST";
 const AUTH_API_KEY_CACHE_TTL: &str = "MAYOTEE_AUTH_API_KEY_CACHE_TTL_MS";
 const HTTP_ADDR: &str = "MAYOTEE_HTTP_ADDR";
+const GRPC_ADDR: &str = "MAYOTEE_GRPC_ADDR";
 const SHUTDOWN_TIMEOUT: &str = "MAYOTEE_SHUTDOWN_TIMEOUT_MS";
 const PUBLIC_API_BASE_URL: &str = "MAYOTEE_PUBLIC_API_BASE_URL";
 const HTTP_CORS_ORIGINS: &str = "MAYOTEE_HTTP_CORS_ORIGINS";
@@ -93,6 +94,7 @@ const DEFAULT_AUTH_REFRESH_TTL: &str = "86400000";
 const DEFAULT_AUTH_BCRYPT_COST: &str = "12";
 const DEFAULT_AUTH_API_KEY_CACHE_TTL: &str = "60000";
 const DEFAULT_HTTP_ADDR: &str = "0.0.0.0:8080";
+const DEFAULT_GRPC_ADDR: &str = "0.0.0.0:9090";
 const DEFAULT_SHUTDOWN_TIMEOUT: &str = "15000";
 const DEFAULT_PUBLIC_API_BASE_URL: &str = "";
 const DEFAULT_HTTP_CORS_ORIGINS: &str = "";
@@ -243,6 +245,7 @@ pub fn from_sources(
     )?;
 
     let http_addr = parse_socket_addr(HTTP_ADDR, get(HTTP_ADDR, DEFAULT_HTTP_ADDR)?)?;
+    let grpc_addr = parse_socket_addr(GRPC_ADDR, get(GRPC_ADDR, DEFAULT_GRPC_ADDR)?)?;
     let shutdown_timeout = parse_ms_duration(
         SHUTDOWN_TIMEOUT,
         get(SHUTDOWN_TIMEOUT, DEFAULT_SHUTDOWN_TIMEOUT)?,
@@ -333,6 +336,7 @@ pub fn from_sources(
         password_reset_otp_expiry,
         password_reset_otp_resend_after,
         http_addr,
+        grpc_addr,
         shutdown_timeout,
         public_api_base_url: get(PUBLIC_API_BASE_URL, DEFAULT_PUBLIC_API_BASE_URL)?,
         http_cors_origins,
@@ -485,6 +489,7 @@ mod tests {
         assert_eq!(env.postgres_database, "mayotee");
         assert_eq!(env.cache_backend, CacheBackend::Moka);
         assert_eq!(env.http_addr, "0.0.0.0:8080".parse().unwrap());
+        assert_eq!(env.grpc_addr, "0.0.0.0:9090".parse().unwrap());
         assert!(!env.s3_enabled());
         assert!(env.s3_uri.is_empty());
     }

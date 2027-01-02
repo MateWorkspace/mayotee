@@ -70,6 +70,10 @@ impl ApiError {
             message,
         )
     }
+
+    pub(crate) fn into_parts(self) -> (StatusCode, ErrorResponse) {
+        (self.status, self.body)
+    }
 }
 
 impl IntoResponse for ApiError {

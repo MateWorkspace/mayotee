@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "mayotee/v1/models/session.proto";
+
+service AuthSessionService {
+  rpc SignIn(AuthSessionServiceSignInRequest) returns (AuthSessionServiceSignInResponse);
+  rpc Refresh(AuthSessionServiceRefreshRequest) returns (AuthSessionServiceRefreshResponse);
+  rpc WhoAmI(AuthSessionServiceWhoAmIRequest) returns (AuthSessionServiceWhoAmIResponse);
+}
+
+message AuthSessionServiceSignInRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message AuthSessionServiceSignInResponse {
+  SessionTokens tokens = 1;
+}
+
+message AuthSessionServiceRefreshRequest {
+  string refresh_token = 1;
+}
+
+message AuthSessionServiceRefreshResponse {
+  SessionTokens tokens = 1;
+}
+
+message AuthSessionServiceWhoAmIRequest {}
+
+message AuthSessionServiceWhoAmIResponse {
+  SessionSnapshot snapshot = 1;
+}

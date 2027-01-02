@@ -32,9 +32,11 @@ pub async fn launch() -> ExitCode {
             lifecycle::apply_migrations(drivers.postgres.pool()).await?;
             lifecycle::server::serve(
                 env.http_addr,
+                env.grpc_addr,
                 env.shutdown_timeout,
                 logger.clone(),
                 presentation.http,
+                presentation.grpc,
                 lifecycle::shutdown_signal(),
             )
             .await

@@ -234,6 +234,7 @@ pub fn env_fixture() -> AppEnv {
         password_reset_otp_expiry: Duration::from_secs(600),
         password_reset_otp_resend_after: Duration::from_secs(30),
         http_addr: "127.0.0.1:0".parse::<SocketAddr>().unwrap(),
+        grpc_addr: "127.0.0.1:0".parse::<SocketAddr>().unwrap(),
         shutdown_timeout: Duration::from_secs(15),
         public_api_base_url: "https://api.example.test".into(),
         http_cors_origins: vec!["https://app.example.test".into()],

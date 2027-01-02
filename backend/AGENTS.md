@@ -6,9 +6,11 @@
 Rust 2024 crate (binary + library) built on Axum 0.8, SQLx 0.9, PostgreSQL, Moka or
 Redis caching, JWT sessions, SMTP delivery, and an S3-compatible avatar store.
 
-The service exposes one HTTP surface under `/v1`. There is no gRPC listener, worker,
-message broker, or background queue yet; `src/presentation/grpc/mod.rs` is an empty
-placeholder.
+The service exposes an HTTP surface under `/v1` and a gRPC surface on its configured
+listener (always enabled alongside HTTP). The protobuf contract package lives at the
+repo-root `proto/`, which is both a Rust crate (`mayotee-proto`) and a private Node.js
+package (`@mayotee/proto`) with committed generated Rust and TypeScript under
+`proto/gen/{rust,ts}`.
 
 What the service does today:
 
@@ -488,12 +490,12 @@ errors and adds `BadArgs`, `Forbidden`, `Unauthorized`, and database failures.
 
 #### General Layout, Rule, and Style
 
-`src/presentation/` currently has only `http/`; `grpc/mod.rs` is empty and not wired
-into `presentation/mod.rs`. There is **no `dto/` directory**.
+`src/presentation/` has shared `Dependencies` (all usecase trait objects + `AppInfo`)
+plus the `http/` and `grpc/` transports. There is **no `dto/` directory**.
 
 HTTP layout under `src/presentation/http/`:
 
-- `mod.rs`: `Dependencies` (all usecase trait objects + `AppInfo`), `HttpConfig`
+- `mod.rs`: re-exports shared `Dependencies`, defines `HttpConfig`
   (`public_api_base_url`, `cors_origins`), exports `RequestContext` and `router`.
 - `routes.rs`: builds public and protected `OpenApiRouter`s, attaches context
   middleware, merges OpenAPI documents, serves `/v1/openapi.json` from one cached
@@ -563,10 +565,30 @@ Current route groups (all under `/v1`):
 
 #### gRPC
 
-`src/presentation/grpc/mod.rs` is currently empty and is not exported from
-`src/presentation/mod.rs`. There is no gRPC service, generated proto code, or server
-wiring. If gRPC is added later, it should depend only on domain usecase traits and be
-wired through `composition/presentation`.
+`src/presentation/grpc/` mirrors the HTTP layer while depending on the generated
+`mayotee_proto::mayotee::v1` types from the path crate at `proto/`:
+
+- `mod.rs`/`routes.rs`: builds the `tonic` service routes, registers every generated
+  service server, applies the 6 MiB decoded-message ceiling, and wraps routes in
+  `GrpcService`. `GrpcService` implements Tower `Service` and runs the async auth
+  context layer before dispatching to Tonic routes.
+- `middleware/context/`: `metadata.rs` extracts `authorization`, `x-api-key`, and
+  `x-request-id` from gRPC metadata with the same validation/error codes as HTTP;
+  `token.rs` and `api_key.rs` validate credentials; `middleware.rs` dispatches public
+  methods to an open context and protected methods through bearer/API-key precedence,
+  `Session::whoami` live permission hydration, and `AppContext` injection into request
+  extensions. Handlers use `RequestContext::from_request` to read it.
+- `handler/<group>/`: one implementation per generated service/resource, with sibling
+  `*_err.rs` files delegating to the shared safe error catalog and wrapping HTTP error
+  mappings as typed `tonic::Status` + `mayotee.v1.Error` detail.
+- `mapper/`: converts domain values to shared proto models, timestamps, audit fields,
+  pagination, and errors. There is no duplicate handwritten DTO layer; generated proto
+  request/response messages are the wire types.
+
+Public gRPC methods mirror the public HTTP routes: `VersionService.Get`,
+`AuthSessionService.SignIn/Refresh`, and `AuthPasswordResetService.*`. Everything else
+requires the same bearer token or API key. gRPC is always enabled; `MAYOTEE_GRPC_ADDR`
+defaults to `0.0.0.0:9090`.
 
 ### F. Composition Layer
 
@@ -651,10 +673,10 @@ CORS origins), returning the assembled Axum router.
   fails after serving succeeded.
 - `lifecycle/migration.rs`: `apply_migrations` runs embedded
   `sqlx::migrate!("./database/migrations")` against the Postgres pool.
-- `lifecycle/server.rs`: `serve` binds the HTTP listener, logs the bound address,
-  installs a watch-based Axum graceful shutdown, awaits either server completion or
-  shutdown signal, drains within `shutdown_timeout`, and aborts on drain timeout.
-  `shutdown_signal` handles Ctrl-C and Unix SIGTERM.
+- `lifecycle/server.rs`: `serve` binds both HTTP and gRPC listeners, logs both
+  addresses, runs both servers with a shared watch-based graceful shutdown, awaits
+  either server completion or shutdown signal, drains within `shutdown_timeout`, and
+  aborts on drain timeout. `shutdown_signal` handles Ctrl-C and Unix SIGTERM.
 - `lifecycle/mod.rs`: `LaunchError` variants and safe `Display`/`source` mapping.
 
 #### Launcher
@@ -718,7 +740,8 @@ CORS origins), returning the assembled Axum router.
 ## Development Guide
 
 - **Runtime/toolchain:** Rust edition 2024, crate name `backend`, binary
-  `/usr/local/bin/mayotee-backend` in the container, HTTP default `0.0.0.0:8080`.
+  `/usr/local/bin/mayotee-backend` in the container, HTTP default `0.0.0.0:8080`, gRPC
+  default `0.0.0.0:9090`.
 - **Formatting/linting:** run `cargo fmt --check` and `cargo check --all-targets`
   before claiming completion. `cargo fmt` is rustfmt default style; imports are
   grouped by rustfmt/edition 2024.
@@ -755,13 +778,22 @@ CORS origins), returning the assembled Axum router.
   transaction, and map new constraint names in `shared/error.rs`.
 - **Docker:** `backend/Dockerfile` is a multi-stage Rust 1.99-slim-bookworm build
   producing a bookworm-slim runtime with CA certificates/curl, non-root user
-  `mayotee` (uid 10001), and `/usr/local/bin/mayotee-backend`. The build copies
-  `database/` and `src/` so migrations embed. `backend/docker-compose.yaml` reads
-  `.env`, exposes port `8080` on
-  `${DOCKER_COMPOSE_HOST_PORT:-12501}`, names the container
+  `mayotee` (uid 10001), and `/usr/local/bin/mayotee-backend`. Because the backend
+  depends on the `../proto` crate, Compose builds from the monorepo root context; the
+  build copies `proto/`, `backend/database/`, and `backend/src/` so generated code and
+  migrations embed. Runtime exposes HTTP `8080` and gRPC `9090`.
+  `backend/docker-compose.yaml` reads `.env`, maps
+  `${DOCKER_COMPOSE_HOST_PORT:-12501}:8080` and
+  `${DOCKER_COMPOSE_GRPC_HOST_PORT:-12502}:9090`, names the container
   `${DOCKER_COMPOSE_CONTAINER_NAME:-mayotee-backend}`, and adds
-  `host.docker.internal:host-gateway`. `.dockerignore` excludes target/env/tests.
-  Validate with `docker compose -f backend/docker-compose.yaml config`.
+  `host.docker.internal:host-gateway`. Root `.dockerignore` excludes build/env/tests/
+  node_modules. Validate with `docker compose -f backend/docker-compose.yaml config`.
+- **Proto generation:** `.proto` sources live under `proto/mayotee/v1/` with modular
+  model files under `proto/mayotee/v1/models/`; never put all shared models in one
+  file. Run `make -C proto lint` and `make -C proto generate`; generated Rust and
+  TypeScript are committed under `proto/gen/rust` and `proto/gen/ts`. Build the TS
+  package with `pnpm --dir proto install --frozen-lockfile && pnpm --dir proto build`;
+  check the Rust crate with `cargo check --manifest-path proto/Cargo.toml`.
 - **Style/behavior conventions:** reusable doc comments explain invariants and
   boundaries (why), not line-by-line narration (what); errors carry stable uppercase
   diagnostic codes and safe messages; use `Meta` structured logging; prefer explicit
@@ -835,8 +867,9 @@ tests/
   SQL constraint mapping, transactions/rollback and delete cleanup, API-key
   lifecycle/cache invalidation over real Redis namespace/database, session auth and
   refresh/whoami, email verification/password reset/account email changes, HTTP
-  sign-in/admin CRUD/role permissions/profile/avatar flows, and composition/OpenAPI
-  wiring smoke behavior.
+  sign-in/admin CRUD/role permissions/profile/avatar flows, gRPC auth/metadata parity,
+  profile/admin/avatar/email/password-reset flows using generated tonic clients over
+  a real listener, and composition/OpenAPI wiring smoke behavior.
 - When adding integration tests, use a fresh `runtime::begin()` context, assert
   against real effects (rows/cache/HTTP responses), and avoid assuming execution order
   between tests.

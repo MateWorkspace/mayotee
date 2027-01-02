@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+service ProfileAvatarService {
+  rpc Upload(ProfileAvatarServiceUploadRequest) returns (ProfileAvatarServiceUploadResponse);
+  rpc Remove(ProfileAvatarServiceRemoveRequest) returns (ProfileAvatarServiceRemoveResponse);
+}
+
+message ProfileAvatarServiceUploadRequest {
+  bytes content = 1;
+  string content_type = 2;
+}
+
+message ProfileAvatarServiceUploadResponse {
+  string url = 1;
+}
+
+message ProfileAvatarServiceRemoveRequest {}
+
+message ProfileAvatarServiceRemoveResponse {}

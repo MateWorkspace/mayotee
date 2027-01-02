@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "google/protobuf/timestamp.proto";
+import "mayotee/v1/models/audit.proto";
+
+message User {
+  int64 id = 1;
+  int64 role_id = 2;
+  string name = 3;
+  string bio = 4;
+  optional string avatar_path = 5;
+  bool is_active = 6;
+  optional google.protobuf.Timestamp suspended_until = 7;
+  AuditFields audit = 8;
+}

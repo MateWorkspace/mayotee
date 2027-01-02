@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "mayotee/v1/models/permission.proto";
+
+message PermissionGroup {
+  string resource = 1;
+  string label = 2;
+  repeated GroupedPermission permissions = 3;
+}
+
+message GroupedPermission {
+  Permission permission = 1;
+  string action = 2;
+}

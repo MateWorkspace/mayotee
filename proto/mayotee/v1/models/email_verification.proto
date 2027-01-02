@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package mayotee.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message EmailVerificationChallenge {
+  string email = 1;
+  string session_id = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  uint64 expires_in_seconds = 4;
+  uint64 resend_after_seconds = 5;
+}

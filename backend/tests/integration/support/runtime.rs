@@ -17,6 +17,7 @@ use backend::{
             logger::{Level, Meta},
         },
     },
+    presentation::grpc::GrpcService,
 };
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
@@ -47,6 +48,7 @@ pub struct TestContext {
     pub logger: Arc<dyn Logger>,
     pub application: Application,
     pub router: Router,
+    pub grpc: GrpcService,
     pub mail: Arc<CaptureEmails>,
     pub avatar: Arc<CaptureAvatar>,
     redis: ConnectionManager,
@@ -103,6 +105,7 @@ pub async fn begin() -> TestContext {
         logger,
         application,
         router: presentation.http,
+        grpc: presentation.grpc,
         mail,
         avatar,
         redis,

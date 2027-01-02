@@ -5,14 +5,17 @@ use backend::domain::{
         auth::session::{RefreshInput, Session, SessionSnapshot, SessionTokens, SignInInput},
     },
 };
-use std::sync::{Arc, Mutex};
+use std::{
+    collections::VecDeque,
+    sync::{Arc, Mutex},
+};
 
 #[derive(Default)]
 struct State {
     sign_in: Option<Result<SessionTokens, UsecaseError>>,
     validate_access: Option<Result<AccessClaims, UsecaseError>>,
     refresh: Option<Result<SessionTokens, UsecaseError>>,
-    whoami: Option<Result<SessionSnapshot, UsecaseError>>,
+    whoami: VecDeque<Result<SessionSnapshot, UsecaseError>>,
     calls: Vec<String>,
 }
 #[derive(Clone, Default)]
@@ -36,7 +39,7 @@ impl MockSession {
         self
     }
     pub fn whoami_result(&self, value: Result<SessionSnapshot, UsecaseError>) -> &Self {
-        self.state.lock().unwrap().whoami = Some(value);
+        self.state.lock().unwrap().whoami.push_back(value);
         self
     }
     pub fn calls(&self) -> Vec<String> {
@@ -97,7 +100,7 @@ impl Session for MockSession {
         let result = {
             let mut s = self.state.lock().unwrap();
             s.calls.push("whoami".into());
-            s.whoami.take()
+            s.whoami.pop_front()
         };
         Box::pin(async move {
             result.unwrap_or(Err(UsecaseError::Repository(
