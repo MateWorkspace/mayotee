@@ -171,6 +171,19 @@ export class SessionManagement implements SessionUsecase, SessionContextUsecase 
 		}
 	}
 
+	async sign_out(): Promise<void> {
+		const TAG = 'application/session/session/sign_out';
+		const context = this.cache.open();
+		try {
+			this.cache.clear();
+			await this.store.clear();
+			this.logger.info(context, TAG, 'session signed out', undefined);
+		} catch (error) {
+			logError(this.logger, context, TAG, 'failed to sign out', error);
+			throw error;
+		}
+	}
+
 	async permissions(): Promise<readonly string[]> {
 		const state = await this.read();
 		return state.kind === 'authenticated' ? [...state.session.permissions] : [];

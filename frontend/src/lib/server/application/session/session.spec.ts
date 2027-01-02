@@ -175,4 +175,18 @@ describe('SessionManagement', () => {
 		expect(logger.calls.some((call) => call.level === 'ERROR')).toBe(true);
 		await expect(session.authenticated()).rejects.toBeInstanceOf(SessionError);
 	});
+
+	it('clears the local session on sign-out without contacting the API', async () => {
+		const { session, client, store, logger } = createSession();
+		store.tokens = { access_token: 'access-1', refresh_token: 'refresh-1' };
+		await session.read();
+		await session.sign_out();
+
+		expect(store.tokens).toEqual({ access_token: null, refresh_token: null });
+		expect(client.sign_in_result.user.name).toBe('Ada');
+		expect(
+			logger.calls.some((call) => call.level === 'INFO' && call.tag.endsWith('/sign_out'))
+		).toBe(true);
+		await expect(session.authenticated()).rejects.toBeInstanceOf(SessionError);
+	});
 });

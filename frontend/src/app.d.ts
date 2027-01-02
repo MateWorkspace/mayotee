@@ -1,12 +1,13 @@
-// See https://svelte.dev/docs/kit/types#app.d.ts
-// for information about these interfaces
+import type { SessionState } from '#lib/server/domain/models/app/session';
+import type { RequestUsecases } from '#lib/server/composition/application';
+
 declare global {
 	namespace App {
-		// interface Error {}
-		// interface Locals {}
-		// interface PageData {}
-		// interface PageState {}
-		// interface Platform {}
+		interface Locals {
+			session: SessionState;
+			/** Server-only request-scoped usecases. Never passed to Svelte components. */
+			usecases: RequestUsecases;
+		}
 	}
 }
 

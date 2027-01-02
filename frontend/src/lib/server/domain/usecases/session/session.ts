@@ -1,6 +1,5 @@
 import type { SignInRequest } from '../../contracts/api/auth/session';
 import type { Session, SessionState } from '../../models/app/session';
-import type { SessionContextUsecase } from './context';
 
 /** Session lifecycle. Context construction is handled internally. */
 export interface SessionUsecase {
@@ -16,6 +15,9 @@ export interface SessionUsecase {
 	/** Re-read the caller's live identity and permissions. */
 	whoami(): Promise<Session>;
 
+	/** Clear the stored session locally. Mayotee has no revoke endpoint. */
+	sign_out(): Promise<void>;
+
 	/** The caller's current permission slugs, or an empty list when anonymous. */
 	permissions(): Promise<readonly string[]>;
 
@@ -24,7 +26,4 @@ export interface SessionUsecase {
 
 	/** True when the current session holds at least one listed permission. */
 	has_any_permission(permissions: readonly string[]): Promise<boolean>;
-
-	/** Internal context factory used by API usecases. */
-	context(): SessionContextUsecase;
 }

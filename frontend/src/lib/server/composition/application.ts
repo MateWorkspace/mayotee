@@ -15,7 +15,6 @@ import type {
 	ProfilePasswordUsecase,
 	VersionUsecase
 } from '../domain/usecases/api';
-import type { SessionContextUsecase } from '../domain/usecases/session/context';
 import type { SessionUsecase } from '../domain/usecases/session/session';
 import {
 	AdminApiKeyManagement,
@@ -38,7 +37,7 @@ import { PromiseFlightGuard } from '../infrastructure/utility/session/flight';
 import type { Infrastructure } from './infrastructure';
 
 export interface RequestUsecases {
-	readonly session: SessionUsecase & SessionContextUsecase;
+	readonly session: SessionUsecase;
 	readonly api: ApiUsecase;
 }
 

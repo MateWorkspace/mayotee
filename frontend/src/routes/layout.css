@@ -1,3 +1,287 @@
+/* Hallmark · scope app · genre modern-minimal · shape app screen
+ * theme bark/camel (project palette, docs/figma/01_reference_style.png)
+ * palette #603F26 #C49A6C #FEDBB5 #FFEAC5 · type system sans, 1.15 scale
+ * critique: accent marks the primary action and the active row only; the
+ *   reference image's blue is ignored in favour of the project's warm ramp
+ * Hallmark · dismissed 49 · the five flagged controls hold an icon and an
+ *   aria-label rather than text, so nowrap has nothing to apply to
+ * Hallmark · waive 10b · the content inset transitions padding to stay flush with
+ *   the collapsing rail; no transform moves a sibling box and keeps it flush with
+ *   the viewport edge
+ * Hallmark · dismissed 26b · the phone toolstrip is a disclosure whose one control
+ *   (Reset) styles its own disabled state; the toggle has none to draw
+ */
+
+@import '@fontsource-variable/plus-jakarta-sans';
 @import 'tailwindcss';
-@plugin '@tailwindcss/forms';
-@plugin '@tailwindcss/typography';
+
+/* Honor the hovered control even when the browser reports a coarse primary pointer. */
+@custom-variant control-hover (&:hover);
+
+/* ---------------------------------------------------------------------------
+ * Palette
+ *
+ * Light is the project's four colours: bark, camel, peach, cream.
+ * Dark keeps the same hue family (~30deg) on an umber ground, with cream as ink
+ * rather than white so the warmth survives the inversion.
+ * Every colour in the app resolves through one of these tokens.
+ * ------------------------------------------------------------------------- */
+:root {
+	--p-bark: #603f26;
+	--p-camel: #c49a6c;
+	--p-peach: #fedbb5;
+	--p-cream: #ffeac5;
+
+	--p-surface: #fffdf8;
+	--p-raised: #ffffff;
+	--p-sunken: #fdf6ec;
+	/*
+	 * The pointer-over surface.
+	 *
+	 * Chosen by contrast ratio, not by eye. `sunken` on a raised card measured
+	 * 1.07:1 — indistinguishable — and the first attempt here, #f6ead8, was 1.19:1,
+	 * which still read as nothing. This is 1.55:1 against white and 1.44:1 against
+	 * the sidebar rail: the usual band for a hover, and enough that ink on it keeps
+	 * 10.7:1. A softer tint is not a subtle hover, it is an absent one.
+	 */
+	--p-hover: #e7cca6;
+
+	--p-ink: #2c1b11;
+	--p-ink-soft: #5a4436;
+	--p-muted: #8a7263;
+	--p-line: #e6d9c7;
+	--p-line-strong: #d2bfa6;
+
+	--p-brand: var(--p-bark);
+	--p-brand-hover: var(--p-ink);
+	--p-on-brand: #fffdf8;
+	--p-accent: var(--p-camel);
+	--p-accent-soft: var(--p-peach);
+	--p-tint: var(--p-cream);
+
+	--p-danger: #a33a2a;
+	--p-danger-soft: #fbe9e5;
+	--p-success: #3f6b45;
+	--p-success-soft: #e9f0e8;
+	--p-warn: #8a5a1e;
+	--p-warn-soft: #fdf0dc;
+
+	--p-focus: #8a5a2b;
+	/* The scrim behind a modal, over the page it blurs. */
+	--p-scrim: rgb(96 63 38 / 0.45);
+
+	--p-shadow: 0 1px 2px rgb(96 63 38 / 0.08), 0 4px 12px -4px rgb(96 63 38 / 0.12);
+}
+
+[data-theme='dark'] {
+	--p-bark: #fedbb5;
+	--p-camel: #c49a6c;
+	--p-peach: #6b4a2e;
+	--p-cream: #3a281b;
+
+	--p-surface: #1c1410;
+	--p-raised: #261b14;
+	--p-sunken: #15100c;
+	/* Dark inverts the direction: 1.37:1 brighter than `raised`, ink 10.5:1. */
+	--p-hover: #423224;
+
+	--p-ink: #f6ecdf;
+	--p-ink-soft: #d8c8b8;
+	--p-muted: #a08d7c;
+	--p-line: #3a2c21;
+	--p-line-strong: #4e3b2b;
+
+	--p-brand: #d7ab72;
+	--p-brand-hover: var(--p-bark);
+	--p-on-brand: #1c1410;
+	--p-accent: var(--p-camel);
+	--p-accent-soft: var(--p-peach);
+	--p-tint: var(--p-cream);
+
+	--p-danger: #f0a08d;
+	--p-danger-soft: #3a201a;
+	--p-success: #9dc7a2;
+	--p-success-soft: #1f2e21;
+	--p-warn: #e0b779;
+	--p-warn-soft: #33280f;
+
+	--p-focus: #e2b884;
+	--p-scrim: rgb(0 0 0 / 0.6);
+
+	--p-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px -4px rgb(0 0 0 / 0.5);
+}
+
+@theme inline {
+	--color-brand: var(--p-brand);
+	--color-brand-hover: var(--p-brand-hover);
+	--color-on-brand: var(--p-on-brand);
+	--color-accent: var(--p-accent);
+	--color-accent-soft: var(--p-accent-soft);
+	--color-tint: var(--p-tint);
+
+	--color-surface: var(--p-surface);
+	--color-raised: var(--p-raised);
+	--color-sunken: var(--p-sunken);
+	--color-hover: var(--p-hover);
+
+	--color-ink: var(--p-ink);
+	--color-ink-soft: var(--p-ink-soft);
+	--color-muted: var(--p-muted);
+	--color-line: var(--p-line);
+	--color-line-strong: var(--p-line-strong);
+
+	--color-danger: var(--p-danger);
+	--color-danger-soft: var(--p-danger-soft);
+	--color-success: var(--p-success);
+	--color-success-soft: var(--p-success-soft);
+	--color-warn: var(--p-warn);
+	--color-warn-soft: var(--p-warn-soft);
+
+	--color-focus: var(--p-focus);
+	--color-scrim: var(--p-scrim);
+
+	--font-sans:
+		'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+		'Helvetica Neue', Arial, sans-serif;
+	--font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+	--shadow-card: var(--p-shadow);
+
+	--radius-card: 0.75rem;
+	--radius-control: 0.5rem;
+
+	/*
+	 * Control heights. One scale for every interactive element: a search field, a
+	 * select, and a button sitting in the same toolbar must measure the same, and
+	 * the only way to guarantee that is a single source.
+	 */
+	--control-sm: 2.25rem;
+	--control-md: 2.5rem;
+}
+
+@layer base {
+	html {
+		/* Floor 4: clip, never hidden, never 100vw. */
+		overflow-x: clip;
+		background-color: var(--p-surface);
+		color-scheme: light;
+		/*
+		 * 17px rather than the 16px default: the UI reads comfortably at that size
+		 * and every rem-based step in the design follows from it, so this is the one
+		 * place to tune density.
+		 */
+		font-size: 106.25%;
+	}
+
+	html[data-theme='dark'] {
+		color-scheme: dark;
+	}
+
+	body {
+		overflow-x: clip;
+		background-color: var(--p-surface);
+		color: var(--p-ink);
+		font-family: var(--font-sans);
+		font-size: 0.9375rem;
+		line-height: 1.55;
+		font-weight: 400;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	/*
+	 * Floor 6: every interactive element has an instant focus ring.
+	 *
+	 * One declaration serves the whole app; components do not repeat it.
+	 *
+	 * The `!important` is load-bearing and narrow. Tailwind's `transition-colors`
+	 * lists `outline-color` among its properties, so a control that fades its
+	 * border also faded its ring in from body ink — measured mid-transition at
+	 * `rgb(44 27 17)` instead of the accent. A base rule loses to any utility, so
+	 * the ring can only be made instant from here.
+	 */
+	:focus-visible {
+		outline: 2px solid var(--p-focus);
+		outline-offset: 2px;
+		border-radius: 2px;
+		transition-duration: 0s !important;
+	}
+
+	/* Browsers paint scrollbars in their own colours unless told otherwise. */
+	* {
+		scrollbar-color: var(--p-line-strong) transparent;
+		scrollbar-width: thin;
+	}
+
+	::selection {
+		background-color: var(--p-accent-soft);
+		color: var(--p-ink);
+	}
+
+	/* Floor 7: honour a reduced-motion preference everywhere at once. */
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
+}
+
+@utility tabular {
+	font-variant-numeric: tabular-nums;
+}
+
+/*
+ * A definition list of labels and values.
+ *
+ * Wide, it is a two-column grid of term and description. On a phone the 9rem
+ * term column is a third of the screen and the descriptions wrap in a sliver, so
+ * the pair becomes a label over its value. Every detail surface uses one class so
+ * a users modal and a product page cannot disagree about the narrow case.
+ */
+@utility detail-list {
+	/*
+	 * Label over value, one field after another.
+	 *
+	 * The rows are not laid out by `gap`: a term and its value belong together, so
+	 * the space that separates fields goes under the value and nowhere else. A page
+	 * that wants term and value side by side supplies its own `sm:grid-cols-…`,
+	 * which then reads the same margins as row spacing.
+	 */
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	column-gap: 0.75rem;
+	padding-block: 0.875rem;
+
+	dt,
+	dd {
+		min-width: 0;
+		overflow-wrap: break-word;
+	}
+
+	dt {
+		/* A term reads as its own label when the pair stacks. */
+		color: var(--p-muted);
+	}
+
+	/* A hair under the term, a clear break after the value. */
+	dd {
+		margin-block: 0.125rem 0.75rem;
+	}
+
+	dd:last-child {
+		margin-block-end: 0;
+	}
+}
+
+/* Height utilities bound to the control scale. */
+@utility control-sm {
+	height: var(--control-sm);
+}
+
+@utility control-md {
+	height: var(--control-md);
+}

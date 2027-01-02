@@ -37,8 +37,9 @@ export default defineConfig(
 		}
 	},
 	{
-		// Override or add rule settings here, such as:
-		// 'svelte/button-has-type': 'error'
-		rules: {}
+		rules: {
+			// Route targets are built through lib/utils/nav.ts, which resolves route ids.
+			'svelte/no-navigation-without-resolve': 'off'
+		}
 	}
 );
