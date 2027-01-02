@@ -1,2 +1,2 @@
-export * from './password_reset';
+export * from './password-reset';
 export * from './session';

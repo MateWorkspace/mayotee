@@ -9,8 +9,8 @@ import type {
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { GrpcClient } from '../../shared/grpc_client';
-import { mapAccount, requiredProto } from '../../shared/grpc_mapper';
+import type { GrpcClient } from '../../shared/grpc-client';
+import { mapAccount, requiredProto } from '../../shared/grpc-mapper';
 
 export class GrpcProfileAccountApi implements ProfileAccountApi {
 	private readonly grpc: GrpcClient;

@@ -11,8 +11,8 @@ import type {
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { GrpcClient } from '../../shared/grpc_client';
-import { mapSessionSnapshot, mapSessionTokens, requiredProto } from '../../shared/grpc_mapper';
+import type { GrpcClient } from '../../shared/grpc-client';
+import { mapSessionSnapshot, mapSessionTokens, requiredProto } from '../../shared/grpc-mapper';
 
 export class GrpcAuthSessionApi implements AuthSessionApi {
 	private readonly grpc: GrpcClient;

@@ -28,7 +28,7 @@ import type {
 } from '../../../domain/contracts/api/admin/permission';
 import type { RoleResponse } from '../../../domain/contracts/api/admin/role';
 import type { UserResponse, UserViewResponse } from '../../../domain/contracts/api/admin/user';
-import type { PasswordResetChallengeResponse } from '../../../domain/contracts/api/auth/password_reset';
+import type { PasswordResetChallengeResponse } from '../../../domain/contracts/api/auth/password-reset';
 import type { SessionResponse, WhoamiResponse } from '../../../domain/contracts/api/auth/session';
 import type { AuditResponse, PageQuery, PageResponse } from '../../../domain/contracts/api/common';
 import type {
@@ -38,8 +38,8 @@ import type {
 import type {
 	ApiKeyResponse,
 	IssuedApiKeyResponse
-} from '../../../domain/contracts/api/profile/api_key';
-import type { EmailVerificationChallengeResponse } from '../../../domain/contracts/api/profile/email_verify';
+} from '../../../domain/contracts/api/profile/api-key';
+import type { EmailVerificationChallengeResponse } from '../../../domain/contracts/api/profile/email-verify';
 import { ApiClientError } from '../../../domain/models/error/api';
 
 export function requiredProto<T>(value: T | undefined, field: string): T {

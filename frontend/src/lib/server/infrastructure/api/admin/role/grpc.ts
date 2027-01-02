@@ -12,13 +12,13 @@ import type {
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { GrpcClient } from '../../shared/grpc_client';
+import type { GrpcClient } from '../../shared/grpc-client';
 import {
 	mapPageResponse,
 	mapRole,
 	pageRequestFromQuery,
 	requiredProto
-} from '../../shared/grpc_mapper';
+} from '../../shared/grpc-mapper';
 
 export class GrpcAdminRoleApi implements AdminRoleApi {
 	private readonly grpc: GrpcClient;

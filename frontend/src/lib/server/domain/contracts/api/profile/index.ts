@@ -1,13 +1,13 @@
 import type { ProfileAccountApi } from './account';
-import type { ProfileApiKeyApi } from './api_key';
+import type { ProfileApiKeyApi } from './api-key';
 import type { ProfileAvatarApi } from './avatar';
-import type { ProfileEmailVerificationApi } from './email_verify';
+import type { ProfileEmailVerificationApi } from './email-verify';
 import type { ProfilePasswordApi } from './password';
 
 export * from './account';
-export * from './api_key';
+export * from './api-key';
 export * from './avatar';
-export * from './email_verify';
+export * from './email-verify';
 export * from './password';
 
 export interface ProfileApi {

@@ -5,12 +5,12 @@ import type {
 	IssuedApiKeyResponse,
 	ProfileApiKeyApi,
 	SetActiveRequest
-} from '../../../../domain/contracts/api/profile/api_key';
+} from '../../../../domain/contracts/api/profile/api-key';
 import type { PageQuery } from '../../../../domain/contracts/api/common';
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { HttpClient } from '../../shared/http_client';
+import type { HttpClient } from '../../shared/http-client';
 
 export class HttpProfileApiKeyApi implements ProfileApiKeyApi {
 	private readonly http: HttpClient;

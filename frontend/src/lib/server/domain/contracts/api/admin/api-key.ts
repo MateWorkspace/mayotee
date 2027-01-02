@@ -1,6 +1,6 @@
 import type { AppContext } from '../../../models/app/context';
 import type { PageQuery } from '../common';
-import type { ApiKeyListResponse, ApiKeyResponse, IssuedApiKeyResponse } from '../profile/api_key';
+import type { ApiKeyListResponse, ApiKeyResponse, IssuedApiKeyResponse } from '../profile/api-key';
 
 export interface ListApiKeysQuery {
 	limit?: number;

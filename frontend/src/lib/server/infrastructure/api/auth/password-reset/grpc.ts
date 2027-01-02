@@ -8,12 +8,12 @@ import type {
 	RequestPasswordResetRequest,
 	ResendPasswordResetRequest,
 	VerifyPasswordResetRequest
-} from '../../../../domain/contracts/api/auth/password_reset';
+} from '../../../../domain/contracts/api/auth/password-reset';
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { GrpcClient } from '../../shared/grpc_client';
-import { mapPasswordResetChallenge, requiredProto } from '../../shared/grpc_mapper';
+import type { GrpcClient } from '../../shared/grpc-client';
+import { mapPasswordResetChallenge, requiredProto } from '../../shared/grpc-mapper';
 
 export class GrpcAuthPasswordResetApi implements AuthPasswordResetApi {
 	private readonly grpc: GrpcClient;

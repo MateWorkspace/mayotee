@@ -8,19 +8,19 @@ import type {
 	IssuedApiKeyResponse,
 	ProfileApiKeyApi,
 	SetActiveRequest
-} from '../../../../domain/contracts/api/profile/api_key';
+} from '../../../../domain/contracts/api/profile/api-key';
 import type { PageQuery } from '../../../../domain/contracts/api/common';
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { GrpcClient } from '../../shared/grpc_client';
+import type { GrpcClient } from '../../shared/grpc-client';
 import {
 	mapApiKey,
 	mapIssuedApiKey,
 	mapPageResponse,
 	pageRequestFromQuery,
 	requiredProto
-} from '../../shared/grpc_mapper';
+} from '../../shared/grpc-mapper';
 
 export class GrpcProfileApiKeyApi implements ProfileApiKeyApi {
 	private readonly grpc: GrpcClient;

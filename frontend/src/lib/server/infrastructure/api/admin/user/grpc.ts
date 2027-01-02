@@ -14,7 +14,7 @@ import type {
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { GrpcClient } from '../../shared/grpc_client';
+import type { GrpcClient } from '../../shared/grpc-client';
 import {
 	mapPageResponse,
 	mapUser,
@@ -22,7 +22,7 @@ import {
 	pageRequestFromQuery,
 	requiredProto,
 	timestampFromRfc3339
-} from '../../shared/grpc_mapper';
+} from '../../shared/grpc-mapper';
 
 export class GrpcAdminUserApi implements AdminUserApi {
 	private readonly grpc: GrpcClient;

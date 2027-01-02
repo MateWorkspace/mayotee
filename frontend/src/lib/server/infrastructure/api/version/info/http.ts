@@ -2,7 +2,7 @@ import type { VersionApi, VersionResponse } from '../../../../domain/contracts/a
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { HttpClient } from '../../shared/http_client';
+import type { HttpClient } from '../../shared/http-client';
 
 export class HttpVersionApi implements VersionApi {
 	private readonly http: HttpClient;

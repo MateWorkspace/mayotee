@@ -5,11 +5,11 @@ import type {
 	RequestPasswordResetRequest,
 	ResendPasswordResetRequest,
 	VerifyPasswordResetRequest
-} from '../../../../domain/contracts/api/auth/password_reset';
+} from '../../../../domain/contracts/api/auth/password-reset';
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { HttpClient } from '../../shared/http_client';
+import type { HttpClient } from '../../shared/http-client';
 
 export class HttpAuthPasswordResetApi implements AuthPasswordResetApi {
 	private readonly http: HttpClient;

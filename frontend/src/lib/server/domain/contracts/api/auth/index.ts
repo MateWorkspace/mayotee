@@ -1,7 +1,7 @@
-import type { AuthPasswordResetApi } from './password_reset';
+import type { AuthPasswordResetApi } from './password-reset';
 import type { AuthSessionApi } from './session';
 
-export * from './password_reset';
+export * from './password-reset';
 export * from './session';
 
 export interface AuthApi {

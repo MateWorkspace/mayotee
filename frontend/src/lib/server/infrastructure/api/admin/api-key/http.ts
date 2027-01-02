@@ -3,17 +3,17 @@ import type {
 	CreateApiKeyRequest,
 	ListApiKeysQuery,
 	SetApiKeyActiveRequest
-} from '../../../../domain/contracts/api/admin/api_key';
+} from '../../../../domain/contracts/api/admin/api-key';
 import type { PageQuery } from '../../../../domain/contracts/api/common';
 import type {
 	ApiKeyListResponse,
 	ApiKeyResponse,
 	IssuedApiKeyResponse
-} from '../../../../domain/contracts/api/profile/api_key';
+} from '../../../../domain/contracts/api/profile/api-key';
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { HttpClient } from '../../shared/http_client';
+import type { HttpClient } from '../../shared/http-client';
 
 export class HttpAdminApiKeyApi implements AdminApiKeyApi {
 	private readonly http: HttpClient;

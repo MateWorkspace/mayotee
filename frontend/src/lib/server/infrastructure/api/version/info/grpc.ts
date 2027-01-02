@@ -5,7 +5,7 @@ import type { VersionApi, VersionResponse } from '../../../../domain/contracts/a
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { GrpcClient } from '../../shared/grpc_client';
+import type { GrpcClient } from '../../shared/grpc-client';
 
 export class GrpcVersionApi implements VersionApi {
 	private readonly grpc: GrpcClient;

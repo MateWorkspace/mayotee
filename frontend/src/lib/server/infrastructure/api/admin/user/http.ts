@@ -11,7 +11,7 @@ import type {
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { HttpClient } from '../../shared/http_client';
+import type { HttpClient } from '../../shared/http-client';
 
 export class HttpAdminUserApi implements AdminUserApi {
 	private readonly http: HttpClient;

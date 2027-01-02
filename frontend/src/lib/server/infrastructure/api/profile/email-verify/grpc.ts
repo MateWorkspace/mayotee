@@ -5,12 +5,12 @@ import type {
 	EmailVerificationChallengeResponse,
 	ProfileEmailVerificationApi,
 	VerifyEmailRequest
-} from '../../../../domain/contracts/api/profile/email_verify';
+} from '../../../../domain/contracts/api/profile/email-verify';
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
 import { withApiLogging } from '../../shared/error';
-import type { GrpcClient } from '../../shared/grpc_client';
-import { mapEmailVerificationChallenge, requiredProto } from '../../shared/grpc_mapper';
+import type { GrpcClient } from '../../shared/grpc-client';
+import { mapEmailVerificationChallenge, requiredProto } from '../../shared/grpc-mapper';
 
 export class GrpcProfileEmailVerificationApi implements ProfileEmailVerificationApi {
 	private readonly grpc: GrpcClient;
