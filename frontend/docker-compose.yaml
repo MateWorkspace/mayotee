@@ -5,16 +5,14 @@ services:
       dockerfile: frontend/Dockerfile
     image: mayotee-frontend:local
     container_name: ${DOCKER_COMPOSE_CONTAINER_NAME:-mayotee-frontend}
-    env_file:
-      - path: .env
-        required: false
+    env_file: .env
     environment:
       ORIGIN: ${DOCKER_COMPOSE_ORIGIN:-http://localhost:12503}
       PORT: 3000
       HOST: 0.0.0.0
       BODY_SIZE_LIMIT: 6M
     ports:
-      - "${DOCKER_COMPOSE_HOST_PORT:-12500}:3000"
+      - '${DOCKER_COMPOSE_HOST_PORT:-12500}:3000'
     restart: unless-stopped
     stop_grace_period: 10s
 
