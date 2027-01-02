@@ -7,13 +7,16 @@ services:
     container_name: ${DOCKER_COMPOSE_CONTAINER_NAME:-mayotee-proxy}
     restart: unless-stopped
     environment:
-      MAYOTEE_PROXY_FRONTEND_URI: ${MAYOTEE_PROXY_FRONTEND_URI:-http://host.docker.internal:12500}
-      MAYOTEE_PROXY_BACKEND_URI: ${MAYOTEE_PROXY_BACKEND_URI:-http://host.docker.internal:12501}
-      MAYOTEE_PROXY_GRPC_URI: ${MAYOTEE_PROXY_GRPC_URI:-grpc://host.docker.internal:12502}
-      MAYOTEE_PROXY_STORAGE_URI: ${MAYOTEE_PROXY_STORAGE_URI:-http://host.docker.internal:9000}
+      MAYOTEE_PROXY_FRONTEND_URI: ${MAYOTEE_PROXY_FRONTEND_URI:-http://dodol.local:12500}
+      MAYOTEE_PROXY_BACKEND_URI: ${MAYOTEE_PROXY_BACKEND_URI:-http://dodol.local:12501}
+      MAYOTEE_PROXY_GRPC_URI: ${MAYOTEE_PROXY_GRPC_URI:-grpc://dodol.local:12502}
+      MAYOTEE_PROXY_STORAGE_URI: ${MAYOTEE_PROXY_STORAGE_URI:-http://dodol.local:9000}
     ports:
       - "${DOCKER_COMPOSE_HTTP_HOST_PORT:-12503}:80"
       - "${DOCKER_COMPOSE_GRPC_HOST_PORT:-12504}:9090"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     stop_grace_period: 10s
+
+networks:
+  default:
+    name: mate-net
+    external: true

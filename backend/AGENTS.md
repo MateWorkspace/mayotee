@@ -790,8 +790,8 @@ CORS origins), returning the assembled Axum router.
   `backend/docker-compose.yaml` reads `.env`, maps
   `${DOCKER_COMPOSE_HOST_PORT:-12501}:8080` and
   `${DOCKER_COMPOSE_GRPC_HOST_PORT:-12502}:9090`, names the container
-  `${DOCKER_COMPOSE_CONTAINER_NAME:-mayotee-backend}`, and adds
-  `host.docker.internal:host-gateway`. Root `.dockerignore` excludes build/env/tests/
+  `${DOCKER_COMPOSE_CONTAINER_NAME:-mayotee-backend}`, and joins the shared
+  external Docker network `mate-net`. Root `.dockerignore` excludes build/env/tests/
   node_modules. Validate with `docker compose -f backend/docker-compose.yaml config`.
 - **Proto generation:** `.proto` sources live under `proto/mayotee/v1/` with modular
   model files under `proto/mayotee/v1/models/`; never put all shared models in one

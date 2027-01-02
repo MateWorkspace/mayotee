@@ -9,5 +9,8 @@ services:
       - "${DOCKER_COMPOSE_HOST_PORT:-12501}:8080"
       - "${DOCKER_COMPOSE_GRPC_HOST_PORT:-12502}:9090"
     restart: unless-stopped
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+
+networks:
+  default:
+    name: mate-net
+    external: true

@@ -4,10 +4,10 @@ FROM nginx:1.29-alpine
 
 LABEL org.opencontainers.image.version="0.1.0-development"
 
-ENV MAYOTEE_PROXY_FRONTEND_URI=http://host.docker.internal:12500 \
-    MAYOTEE_PROXY_BACKEND_URI=http://host.docker.internal:12501 \
-    MAYOTEE_PROXY_GRPC_URI=grpc://host.docker.internal:12502 \
-    MAYOTEE_PROXY_STORAGE_URI=http://host.docker.internal:9000
+ENV MAYOTEE_PROXY_FRONTEND_URI=http://dodol.local:12500 \
+    MAYOTEE_PROXY_BACKEND_URI=http://dodol.local:12501 \
+    MAYOTEE_PROXY_GRPC_URI=grpc://dodol.local:12502 \
+    MAYOTEE_PROXY_STORAGE_URI=http://dodol.local:9000
 
 RUN rm -f /etc/nginx/conf.d/default.conf
 

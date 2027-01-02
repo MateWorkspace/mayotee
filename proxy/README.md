@@ -66,16 +66,16 @@ credentials that never leave it.
 ## Why upstreams use literal hosts
 
 No `resolver` is configured, and `proxy_pass`/`grpc_pass` take literal hosts rather
-than variables. A variable forces request-time resolution through Docker's embedded
-DNS, which does not know `host.docker.internal` because that name lives in
-`/etc/hosts`; nginx then answers `502` even though the upstream is reachable.
+than variables. Docker Compose joins all Mayotee services to the shared external
+network `mate-net`; `dodol.local` resolves to this machine and reaches the published
+ports without `extra_hosts` entries.
 
-The defaults point at host-published services:
+The defaults point at host-published services through `dodol.local`:
 
-- frontend: `host.docker.internal:12500`
-- backend HTTP: `host.docker.internal:12501`
-- backend gRPC: `host.docker.internal:12502`
-- object storage: `host.docker.internal:9000`
+- frontend: `dodol.local:12500`
+- backend HTTP: `dodol.local:12501`
+- backend gRPC: `dodol.local:12502`
+- object storage: `dodol.local:9000`
 
 If an upstream is changed to a Compose service name, it is in Docker DNS. Switch
 that upstream to `resolver 127.0.0.11` plus a variable at the same time, or the

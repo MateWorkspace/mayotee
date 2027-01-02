@@ -93,8 +93,7 @@ crate. It reads `backend/.env` and configures:
 - `DOCKER_COMPOSE_HOST_PORT` (default `12501`, mapped to container port `8080`)
 - `DOCKER_COMPOSE_GRPC_HOST_PORT` (default `12502`, mapped to container port `9090`)
 
-It also adds `host.docker.internal:host-gateway` so the container can reach services
-on the host. Useful commands:
+It joins the shared external Docker network `mate-net`, and host services are addressed through the machine name `dodol.local`. Useful commands:
 
 ```bash
 docker compose -f backend/docker-compose.yaml logs -f
