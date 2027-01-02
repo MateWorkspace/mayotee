@@ -27,7 +27,7 @@ backend and a private Node.js package (`@mayotee/proto`).
 - Rust toolchain with edition 2024 support for local/native runs.
 - PostgreSQL. Migrations in `database/migrations/` are applied automatically at
   startup.
-- Optional: Redis (when `MAYOTEE_CACHE_BACKEND=redis`), S3-compatible object storage
+- Optional: Redis (when `MAYOTEE_BE_CACHE_BACKEND=redis`), S3-compatible object storage
   (avatars), and SMTP relay(s) (verification/reset emails).
 
 ### Configuration
@@ -41,20 +41,20 @@ cp .env.example .env
 
 Key settings:
 
-- **PostgreSQL:** `MAYOTEE_POSTGRES_*`. Set
-  `MAYOTEE_POSTGRES_CREATE_DATABASE=true` if the service should create the database
+- **PostgreSQL:** `MAYOTEE_BE_POSTGRES_*`. Set
+  `MAYOTEE_BE_POSTGRES_CREATE_DATABASE=true` if the service should create the database
   on startup (`false` is safer for managed deployments).
-- **Auth:** `MAYOTEE_AUTH_ACCESS_SECRET` must be a strong secret; adjust token TTLs
+- **Auth:** `MAYOTEE_BE_AUTH_ACCESS_SECRET` must be a strong secret; adjust token TTLs
   and bcrypt cost as needed.
-- **Cache:** `MAYOTEE_CACHE_BACKEND=moka` (default, in-process) or `redis` with
-  `MAYOTEE_REDIS_URL`, optional `MAYOTEE_REDIS_PASSWORD`, `MAYOTEE_REDIS_DATABASE`,
-  and `MAYOTEE_CACHE_NAMESPACE`.
-- **Optional capabilities:** leave `MAYOTEE_S3_URI` empty to disable avatar storage
+- **Cache:** `MAYOTEE_BE_CACHE_BACKEND=moka` (default, in-process) or `redis` with
+  `MAYOTEE_BE_REDIS_URL`, optional `MAYOTEE_BE_REDIS_PASSWORD`, `MAYOTEE_BE_REDIS_DATABASE`,
+  and `MAYOTEE_BE_CACHE_NAMESPACE`.
+- **Optional capabilities:** leave `MAYOTEE_BE_S3_URI` empty to disable avatar storage
   and leave SMTP server values empty to disable email delivery. When SMTP is
-  configured, `MAYOTEE_EMAIL_VERIF_OTP_SECRET` is required.
-- **HTTP/gRPC:** `MAYOTEE_HTTP_ADDR` (default `0.0.0.0:8080`),
-  `MAYOTEE_GRPC_ADDR` (default `0.0.0.0:9090`, always enabled),
-  `MAYOTEE_HTTP_CORS_ORIGINS`, and `MAYOTEE_PUBLIC_API_BASE_URL`.
+  configured, `MAYOTEE_BE_EMAIL_VERIF_OTP_SECRET` is required.
+- **HTTP/gRPC:** `MAYOTEE_BE_HTTP_ADDR` (default `0.0.0.0:8080`),
+  `MAYOTEE_BE_GRPC_ADDR` (default `0.0.0.0:9090`, always enabled),
+  `MAYOTEE_BE_HTTP_CORS_ORIGINS`, and `MAYOTEE_BE_PUBLIC_API_BASE_URL`.
 
 ### Run locally
 
@@ -143,9 +143,9 @@ Create `.env.integration` (it is gitignored) starting from `.env.example` and ad
 it for test resources:
 
 - PostgreSQL database name **must end with `_test`** (for example `mayotee_test`)
-  and `MAYOTEE_POSTGRES_CREATE_DATABASE` must be `false`.
-- `MAYOTEE_CACHE_NAMESPACE` must end in `_test` at its root (for example
-  `mayotee_test:v1`), and `MAYOTEE_CACHE_BACKEND` should be `redis` for cache tests.
+  and `MAYOTEE_BE_POSTGRES_CREATE_DATABASE` must be `false`.
+- `MAYOTEE_BE_CACHE_NAMESPACE` must end in `_test` at its root (for example
+  `mayotee_test:v1`), and `MAYOTEE_BE_CACHE_BACKEND` should be `redis` for cache tests.
 - Redis connection uses the configured URL, password, and logical database.
 - If S3 settings are present, use a bucket such as `mayotee-test` and `_test`
   prefixes such as `avatars_test`; S3 bucket names reject underscores.

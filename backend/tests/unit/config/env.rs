@@ -9,9 +9,15 @@ use std::collections::HashMap;
 
 fn base() -> HashMap<String, String> {
     HashMap::from([
-        ("MAYOTEE_POSTGRES_USERNAME".to_owned(), "user".to_owned()),
-        ("MAYOTEE_POSTGRES_PASSWORD".to_owned(), "secret".to_owned()),
-        ("MAYOTEE_AUTH_ACCESS_SECRET".to_owned(), "secret".to_owned()),
+        ("MAYOTEE_BE_POSTGRES_USERNAME".to_owned(), "user".to_owned()),
+        (
+            "MAYOTEE_BE_POSTGRES_PASSWORD".to_owned(),
+            "secret".to_owned(),
+        ),
+        (
+            "MAYOTEE_BE_AUTH_ACCESS_SECRET".to_owned(),
+            "secret".to_owned(),
+        ),
     ])
 }
 
@@ -43,24 +49,24 @@ fn defaults_are_typed_and_optional_capabilities_are_disabled() {
 #[test]
 fn process_values_override_file_values_and_validation_errors_name_the_field() {
     let mut values = base();
-    values.insert("MAYOTEE_POSTGRES_HOST".into(), "file-host".into());
+    values.insert("MAYOTEE_BE_POSTGRES_HOST".into(), "file-host".into());
     let env = from_sources(&values, |name| match name {
-        "MAYOTEE_POSTGRES_HOST" => Ok(Some("process-host".into())),
+        "MAYOTEE_BE_POSTGRES_HOST" => Ok(Some("process-host".into())),
         _ => Ok(None),
     })
     .unwrap();
     assert_eq!(env.postgres_host, "process-host");
     assert_eq!(
         field(parse(&HashMap::from([
-            ("MAYOTEE_POSTGRES_USERNAME".into(), "user".into()),
-            ("MAYOTEE_POSTGRES_PASSWORD".into(), "secret".into()),
-            ("MAYOTEE_AUTH_ACCESS_SECRET".into(), "secret".into()),
-            ("MAYOTEE_POSTGRES_PORT".into(), "0".into()),
+            ("MAYOTEE_BE_POSTGRES_USERNAME".into(), "user".into()),
+            ("MAYOTEE_BE_POSTGRES_PASSWORD".into(), "secret".into()),
+            ("MAYOTEE_BE_AUTH_ACCESS_SECRET".into(), "secret".into()),
+            ("MAYOTEE_BE_POSTGRES_PORT".into(), "0".into()),
         ]))),
         "postgres_port"
     );
     let mut missing = base();
-    missing.remove("MAYOTEE_AUTH_ACCESS_SECRET");
+    missing.remove("MAYOTEE_BE_AUTH_ACCESS_SECRET");
     assert_eq!(field(parse(&missing)), "auth_access_secret");
 }
 
@@ -68,16 +74,16 @@ fn process_values_override_file_values_and_validation_errors_name_the_field() {
 fn s3_base_url_is_split_and_cors_origins_are_normalized() {
     let mut values = base();
     values.extend([
-        ("MAYOTEE_S3_URI".into(), "http://127.0.0.1:9000".into()),
+        ("MAYOTEE_BE_S3_URI".into(), "http://127.0.0.1:9000".into()),
         (
-            "MAYOTEE_S3_BASE_URL_REPLACE".into(),
+            "MAYOTEE_BE_S3_BASE_URL_REPLACE".into(),
             "https://gateway.test/storage".into(),
         ),
-        ("MAYOTEE_S3_ACCESS_KEY".into(), "key".into()),
-        ("MAYOTEE_S3_SECRET_KEY".into(), "secret".into()),
-        ("MAYOTEE_S3_BUCKET".into(), "mayotee".into()),
+        ("MAYOTEE_BE_S3_ACCESS_KEY".into(), "key".into()),
+        ("MAYOTEE_BE_S3_SECRET_KEY".into(), "secret".into()),
+        ("MAYOTEE_BE_S3_BUCKET".into(), "mayotee".into()),
         (
-            "MAYOTEE_HTTP_CORS_ORIGINS".into(),
+            "MAYOTEE_BE_HTTP_CORS_ORIGINS".into(),
             "https://app.test, http://localhost:5173, https://app.test/".into(),
         ),
     ]);
@@ -94,9 +100,12 @@ fn s3_base_url_is_split_and_cors_origins_are_normalized() {
 fn redis_password_database_and_cache_namespace_are_parsed() {
     let mut values = base();
     values.extend([
-        ("MAYOTEE_REDIS_PASSWORD".into(), "secret-auth".into()),
-        ("MAYOTEE_REDIS_DATABASE".into(), "3".into()),
-        ("MAYOTEE_CACHE_NAMESPACE".into(), "mayotee_test:v1".into()),
+        ("MAYOTEE_BE_REDIS_PASSWORD".into(), "secret-auth".into()),
+        ("MAYOTEE_BE_REDIS_DATABASE".into(), "3".into()),
+        (
+            "MAYOTEE_BE_CACHE_NAMESPACE".into(),
+            "mayotee_test:v1".into(),
+        ),
     ]);
     let env = parse(&values).unwrap();
     assert_eq!(env.redis_password.as_deref(), Some("secret-auth"));
@@ -112,19 +121,19 @@ fn redis_password_database_and_cache_namespace_are_parsed() {
 #[test]
 fn invalid_redis_database_reports_only_the_field_name() {
     let mut values = base();
-    values.insert("MAYOTEE_REDIS_DATABASE".into(), "not-a-number".into());
-    assert_eq!(field(parse(&values)), "MAYOTEE_REDIS_DATABASE");
-    values.insert("MAYOTEE_REDIS_DATABASE".into(), "-1".into());
-    assert_eq!(field(parse(&values)), "MAYOTEE_REDIS_DATABASE");
+    values.insert("MAYOTEE_BE_REDIS_DATABASE".into(), "not-a-number".into());
+    assert_eq!(field(parse(&values)), "MAYOTEE_BE_REDIS_DATABASE");
+    values.insert("MAYOTEE_BE_REDIS_DATABASE".into(), "-1".into());
+    assert_eq!(field(parse(&values)), "MAYOTEE_BE_REDIS_DATABASE");
 }
 
 #[test]
 fn grpc_address_is_parsed_and_invalid_values_name_the_field() {
     let mut values = base();
-    values.insert("MAYOTEE_GRPC_ADDR".into(), "127.0.0.1:9091".into());
+    values.insert("MAYOTEE_BE_GRPC_ADDR".into(), "127.0.0.1:9091".into());
     let env = parse(&values).unwrap();
     assert_eq!(env.grpc_addr, "127.0.0.1:9091".parse().unwrap());
 
-    values.insert("MAYOTEE_GRPC_ADDR".into(), "not-an-address".into());
-    assert_eq!(field(parse(&values)), "MAYOTEE_GRPC_ADDR");
+    values.insert("MAYOTEE_BE_GRPC_ADDR".into(), "not-an-address".into());
+    assert_eq!(field(parse(&values)), "MAYOTEE_BE_GRPC_ADDR");
 }

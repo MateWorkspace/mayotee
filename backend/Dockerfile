@@ -31,8 +31,8 @@ COPY --from=build /app/backend/target/release/backend /usr/local/bin/mayotee-bac
 
 USER mayotee
 
-ENV MAYOTEE_HTTP_ADDR=0.0.0.0:8080
-ENV MAYOTEE_GRPC_ADDR=0.0.0.0:9090
+ENV MAYOTEE_BE_HTTP_ADDR=0.0.0.0:8080
+ENV MAYOTEE_BE_GRPC_ADDR=0.0.0.0:9090
 EXPOSE 8080 9090
 
 ENTRYPOINT ["/usr/local/bin/mayotee-backend"]

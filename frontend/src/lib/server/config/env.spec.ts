@@ -23,10 +23,10 @@ describe('Env config', () => {
 
 	it('normalizes configured base URLs and rejects invalid ones', () => {
 		const env = buildEnv({
-			MAYOTEE_LOGGER_FORMAT: 'json',
-			MAYOTEE_LOGGER_LEVEL: 'DEBUG',
-			MAYOTEE_API_HTTP_BASE_URL: 'https://api.example.test/v1/',
-			MAYOTEE_API_GRPC_BASE_URL: 'https://api.example.test:9090/'
+			MAYOTEE_FE_LOGGER_FORMAT: 'json',
+			MAYOTEE_FE_LOGGER_LEVEL: 'DEBUG',
+			MAYOTEE_FE_API_HTTP_BASE_URL: 'https://api.example.test/v1/',
+			MAYOTEE_FE_API_GRPC_BASE_URL: 'https://api.example.test:9090/'
 		});
 		expect(env).toEqual({
 			logger_format: 'json',
@@ -35,9 +35,9 @@ describe('Env config', () => {
 			api_grpc_base_url: 'https://api.example.test:9090'
 		});
 
-		expect(() => buildEnv({ MAYOTEE_API_HTTP_BASE_URL: 'ftp://api.example.test' })).toThrow(
+		expect(() => buildEnv({ MAYOTEE_FE_API_HTTP_BASE_URL: 'ftp://api.example.test' })).toThrow(
 			EnvValidationError
 		);
-		expect(() => buildEnv({ MAYOTEE_LOGGER_FORMAT: 'yaml' })).toThrow(EnvValidationError);
+		expect(() => buildEnv({ MAYOTEE_FE_LOGGER_FORMAT: 'yaml' })).toThrow(EnvValidationError);
 	});
 });

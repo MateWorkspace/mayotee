@@ -26,7 +26,7 @@ What the service does today:
   mailed six-digit OTP and an opaque reset session.
 - **Administration.** User CRUD and password reset, role CRUD, role-permission
   grants/revokes, permission catalog reads, and API-key management across users.
-- **Optional capabilities.** Avatar storage is enabled only when `MAYOTEE_S3_URI` is
+- **Optional capabilities.** Avatar storage is enabled only when `MAYOTEE_BE_S3_URI` is
   configured; SMTP mailers are enabled only when at least one relay server is
   configured. Both have disabled adapters when absent.
 
@@ -356,7 +356,7 @@ errors and adds `BadArgs`, `Forbidden`, `Unauthorized`, and database failures.
   to `composition/driver/cache.rs`.
 - Typed cache decorators (`CachedApiKeyClaims`, `CachedEmailVerification`,
   `CachedPasswordReset`, `CachedPermissionList`) serialize their own private wire
-  structs, prefix keys with configured `MAYOTEE_CACHE_NAMESPACE`, swallow decode
+  structs, prefix keys with configured `MAYOTEE_BE_CACHE_NAMESPACE`, swallow decode
   failures as misses with warnings, and use `API_KEY`, `EMAIL_VERIFICATION`,
   `PASSWORD_RESET`, or `LIST` TTL kinds.
 - `permission_list` uses `CacheNamespace` generation keys so invalidation advances a
@@ -587,7 +587,7 @@ Current route groups (all under `/v1`):
 
 Public gRPC methods mirror the public HTTP routes: `VersionService.Get`,
 `AuthSessionService.SignIn/Refresh`, and `AuthPasswordResetService.*`. Everything else
-requires the same bearer token or API key. gRPC is always enabled; `MAYOTEE_GRPC_ADDR`
+requires the same bearer token or API key. gRPC is always enabled; `MAYOTEE_BE_GRPC_ADDR`
 defaults to `0.0.0.0:9090`.
 
 ### F. Composition Layer
@@ -627,7 +627,7 @@ Files in `src/composition/driver/` own all connectivity/resource acquisition:
 - `s3.rs`: when S3 is enabled, builds private `client` + public `signer` S3 clients
   with path-style addressing, confirms/creates the bucket (handling not-found and
   already-owned/existing cases), and returns `Option<S3Driver>`. Disabled when
-  `MAYOTEE_S3_URI` is empty.
+  `MAYOTEE_BE_S3_URI` is empty.
 - `mailer.rs`: delegates to `infrastructure::messaging::build`; returns configured
   SMTP mailers or disabled adapters.
 - `driver.rs`: `Drivers::connect` opens Postgres, cache, optional S3, and mailers in
@@ -754,11 +754,11 @@ CORS origins), returning the assembled Axum router.
 - **Configuration:** copy `.env.example` for local/container settings; `.env` is
   ignored and loaded by `config::env::load()` from the working directory. Process
   environment overrides `.env` values for `load()`; `config::env::load_file(path)`
-  is file-only for deterministic tests. Keys use the `MAYOTEE_` prefix. Add new
+  is file-only for deterministic tests. Keys use the `MAYOTEE_BE_` prefix. Add new
   settings to: `domain/models/app/env.rs` (`AppEnv`), `config/env.rs` (constants,
   defaults, parsing), `infrastructure/validator/env.rs` (validation/normalization),
   `.env.example`, and tests.
-- **Optional features:** leave `MAYOTEE_S3_URI` empty to use disabled avatar storage;
+- **Optional features:** leave `MAYOTEE_BE_S3_URI` empty to use disabled avatar storage;
   leave SMTP server empty to use disabled mailers. Do not add debug `Debug` derives to
   config/secret-bearing structs.
 - **HTTP/OpenAPI:** every new handler must have `#[utoipa::path(...)]` metadata and be

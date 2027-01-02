@@ -4,10 +4,10 @@ import { Format, parseFormat } from '../domain/models/logger/format';
 import { Level, parseLevel } from '../domain/models/logger/level';
 import { EnvironmentValidator } from '../infrastructure/validator/env';
 
-const LOGGER_FORMAT = 'MAYOTEE_LOGGER_FORMAT';
-const LOGGER_LEVEL = 'MAYOTEE_LOGGER_LEVEL';
-const API_HTTP_BASE_URL = 'MAYOTEE_API_HTTP_BASE_URL';
-const API_GRPC_BASE_URL = 'MAYOTEE_API_GRPC_BASE_URL';
+const LOGGER_FORMAT = 'MAYOTEE_FE_LOGGER_FORMAT';
+const LOGGER_LEVEL = 'MAYOTEE_FE_LOGGER_LEVEL';
+const API_HTTP_BASE_URL = 'MAYOTEE_FE_API_HTTP_BASE_URL';
+const API_GRPC_BASE_URL = 'MAYOTEE_FE_API_GRPC_BASE_URL';
 
 const DEFAULT_LOGGER_FORMAT = Format.Plain;
 const DEFAULT_LOGGER_LEVEL = Level.Info;
