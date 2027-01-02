@@ -24,38 +24,40 @@ class MemoryCookieJar implements CookieJar {
 }
 
 describe('CookieSessionStore', () => {
-	it('chunks and reads a token pair without exposing it to JavaScript', () => {
+	it('chunks and reads a token pair without exposing it to JavaScript', async () => {
 		const jar = new MemoryCookieJar();
 		const store = new CookieSessionStore(jar, true);
 		const access_token = 'a'.repeat(7000);
 		const refresh_token = 'b'.repeat(3500);
 
-		store.write({ access_token, refresh_token });
+		await store.write({ access_token, refresh_token });
 
-		expect(store.read()).toEqual({ access_token, refresh_token });
+		expect(await store.read()).toEqual({ access_token, refresh_token });
 		expect(jar.get('mayotee_access_count')).toBe('3');
 		expect(jar.get('mayotee_refresh_count')).toBe('2');
 	});
 
-	it('treats incomplete chunks as a miss', () => {
+	it('treats incomplete chunks as a miss', async () => {
 		const jar = new MemoryCookieJar();
 		const store = new CookieSessionStore(jar, false);
-		store.write({ access_token: 'a'.repeat(7000), refresh_token: 'refresh' });
+		await store.write({ access_token: 'a'.repeat(7000), refresh_token: 'refresh' });
 		jar.cookies.delete('mayotee_access_1');
 
-		expect(store.read()).toEqual({ access_token: null, refresh_token: 'refresh' });
+		expect(await store.read()).toEqual({ access_token: null, refresh_token: 'refresh' });
 	});
 
-	it('rejects invalid tokens and clears every cookie', () => {
+	it('rejects invalid tokens and clears every cookie', async () => {
 		const jar = new MemoryCookieJar();
 		const store = new CookieSessionStore(jar, true, 'custom');
-		expect(() => store.write({ access_token: 'bad token', refresh_token: 'refresh' })).toThrow();
+		await expect(
+			store.write({ access_token: 'bad token', refresh_token: 'refresh' })
+		).rejects.toThrow();
 
-		store.write({ access_token: 'access', refresh_token: 'refresh' });
+		await store.write({ access_token: 'access', refresh_token: 'refresh' });
 		store.mark_refreshed();
 		expect(store.was_recently_refreshed()).toBe(true);
 
-		store.clear();
+		await store.clear();
 		expect(jar.getAll()).toEqual([]);
 	});
 });

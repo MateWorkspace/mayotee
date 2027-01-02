@@ -50,14 +50,14 @@ export class CookieSessionStore implements SessionStore {
 		this.prefix = prefix;
 	}
 
-	read(): StoredTokens {
-		return {
+	read(): Promise<StoredTokens> {
+		return Promise.resolve({
 			access_token: this.readToken('access'),
 			refresh_token: this.readToken('refresh')
-		};
+		});
 	}
 
-	write(tokens: StoredTokens): void {
+	async write(tokens: StoredTokens): Promise<void> {
 		const { access_token, refresh_token } = tokens;
 		if (access_token === null || refresh_token === null) {
 			throw new Error('both tokens are required to write a session');
@@ -73,7 +73,7 @@ export class CookieSessionStore implements SessionStore {
 		}
 
 		// Validate everything before touching any cookie.
-		this.clear();
+		await this.clear();
 		accessChunks.forEach((value, index) =>
 			this.jar.set(this.chunkName('access', index), value, this.options())
 		);
@@ -86,7 +86,7 @@ export class CookieSessionStore implements SessionStore {
 		this.jar.set(this.manifestName('refresh'), String(refreshChunks.length), this.options());
 	}
 
-	clear(): void {
+	clear(): Promise<void> {
 		const names = new Set<string>([
 			this.manifestName('access'),
 			this.manifestName('refresh'),
@@ -104,6 +104,7 @@ export class CookieSessionStore implements SessionStore {
 		for (const name of names) {
 			this.jar.set(name, '', { ...this.options(), maxAge: 0 });
 		}
+		return Promise.resolve();
 	}
 
 	/** Records that a refresh just happened, to break redirect loops. */
