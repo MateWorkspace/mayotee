@@ -16,11 +16,12 @@ describe('Env config', () => {
 		expect(buildEnv({})).toEqual({
 			logger_format: 'plain',
 			logger_level: 'INFO',
-			api_http_base_url: 'http://127.0.0.1:8080',
-			api_grpc_base_url: 'http://127.0.0.1:9090',
+			api_transport: 'http',
+			api_base_url: 'http://127.0.0.1:8080',
 			redis_url: 'redis://127.0.0.1:6379',
 			redis_password: null,
 			redis_database: 0,
+			session_store: 'cookie',
 			session_cookie_secure: false,
 			session_cookie_prefix: 'mayotee',
 			session_namespace: 'mayotee:session',
@@ -32,11 +33,12 @@ describe('Env config', () => {
 		const env = buildEnv({
 			MAYOTEE_FE_LOGGER_FORMAT: 'json',
 			MAYOTEE_FE_LOGGER_LEVEL: 'DEBUG',
-			MAYOTEE_FE_API_HTTP_BASE_URL: 'https://api.example.test/v1/',
-			MAYOTEE_FE_API_GRPC_BASE_URL: 'https://api.example.test:9090/',
+			MAYOTEE_FE_API_TRANSPORT: 'grpc',
+			MAYOTEE_FE_API_BASE_URL: 'grpcs://api.example.test:9090/',
 			MAYOTEE_FE_REDIS_URL: 'rediss://redis.example.test:6380/1',
 			MAYOTEE_FE_REDIS_PASSWORD: 'secret',
 			MAYOTEE_FE_REDIS_DATABASE: '3',
+			MAYOTEE_FE_SESSION_STORE: 'redis',
 			MAYOTEE_FE_SESSION_COOKIE_SECURE: 'true',
 			MAYOTEE_FE_SESSION_COOKIE_PREFIX: 'custom',
 			MAYOTEE_FE_SESSION_NAMESPACE: 'sessions',
@@ -45,19 +47,23 @@ describe('Env config', () => {
 		expect(env).toEqual({
 			logger_format: 'json',
 			logger_level: 'DEBUG',
-			api_http_base_url: 'https://api.example.test/v1',
-			api_grpc_base_url: 'https://api.example.test:9090',
+			api_transport: 'grpc',
+			api_base_url: 'grpcs://api.example.test:9090',
 			redis_url: 'rediss://redis.example.test:6380/1',
 			redis_password: 'secret',
 			redis_database: 3,
+			session_store: 'redis',
 			session_cookie_secure: true,
 			session_cookie_prefix: 'custom',
 			session_namespace: 'sessions',
 			session_ttl_ms: 60000
 		});
-		expect(() => buildEnv({ MAYOTEE_FE_API_HTTP_BASE_URL: 'ftp://api.example.test' })).toThrow(
+		expect(buildEnv({ MAYOTEE_FE_API_BASE_URL: '' }).api_base_url).toBe('');
+		expect(() => buildEnv({ MAYOTEE_FE_API_BASE_URL: 'ftp://api.example.test' })).toThrow(
 			EnvValidationError
 		);
+		expect(() => buildEnv({ MAYOTEE_FE_API_TRANSPORT: 'ftp' })).toThrow(EnvValidationError);
+		expect(() => buildEnv({ MAYOTEE_FE_SESSION_STORE: 'memory' })).toThrow(EnvValidationError);
 		expect(() => buildEnv({ MAYOTEE_FE_LOGGER_FORMAT: 'yaml' })).toThrow(EnvValidationError);
 		expect(() => buildEnv({ MAYOTEE_FE_SESSION_COOKIE_SECURE: 'yes' })).toThrow(EnvValidationError);
 		expect(() => buildEnv({ MAYOTEE_FE_SESSION_TTL_MS: '0' })).toThrow(EnvValidationError);

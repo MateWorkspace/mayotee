@@ -1,5 +1,5 @@
 import { EnvValidationError, type EnvValidator } from '../../domain/contracts/validator/env';
-import type { Env } from '../../domain/models/app/env';
+import type { ApiTransport, Env, SessionStoreBackend } from '../../domain/models/app/env';
 import { Format } from '../../domain/models/logger/format';
 import { Level } from '../../domain/models/logger/level';
 
@@ -15,10 +15,16 @@ export class EnvironmentValidator implements EnvValidator {
 			throw new EnvValidationError('logger_level', 'must be NONE, ERROR, WARN, INFO, or DEBUG');
 		}
 
+		if (!(['http', 'grpc'] as readonly ApiTransport[]).includes(env.api_transport)) {
+			throw new EnvValidationError('api_transport', 'must be http or grpc');
+		}
+		if (!(['cookie', 'redis'] as readonly SessionStoreBackend[]).includes(env.session_store)) {
+			throw new EnvValidationError('session_store', 'must be cookie or redis');
+		}
+
 		return {
 			...env,
-			api_http_base_url: baseUrl('api_http_base_url', env.api_http_base_url),
-			api_grpc_base_url: baseUrl('api_grpc_base_url', env.api_grpc_base_url),
+			api_base_url: baseUrl('api_base_url', env.api_base_url),
 			session_cookie_prefix: cookiePrefix(env.session_cookie_prefix),
 			redis_url: redisUrl(env.redis_url),
 			redis_password:
@@ -31,16 +37,20 @@ export class EnvironmentValidator implements EnvValidator {
 }
 
 function baseUrl(field: string, value: string): string {
-	const reason = 'must be an absolute http(s) URL';
+	const trimmed = value.trim();
+	if (trimmed === '') {
+		return '';
+	}
+	const reason = 'must be an absolute http(s), grpc(s), or empty URL';
 	let url: URL;
 	try {
-		url = new URL(value.trim());
+		url = new URL(trimmed);
 	} catch {
 		throw new EnvValidationError(field, reason);
 	}
 
 	if (
-		!['http:', 'https:'].includes(url.protocol) ||
+		!['http:', 'https:', 'grpc:', 'grpcs:'].includes(url.protocol) ||
 		url.host === '' ||
 		url.username !== '' ||
 		url.password !== '' ||
