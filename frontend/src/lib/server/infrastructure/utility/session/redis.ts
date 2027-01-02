@@ -148,7 +148,10 @@ export async function connectRedisSessionClient(
 	const client = createClient({
 		url: options.url,
 		password: options.password ?? undefined,
-		database: options.database
+		database: options.database,
+		// Hostnames such as dodol.local can resolve to link-local IPv6 addresses
+		// that containers cannot reach; prefer IPv4 explicitly.
+		socket: { family: 4 }
 	});
 	await client.connect();
 	return client;

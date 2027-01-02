@@ -63,12 +63,13 @@ reject the signature with `403`.
 Writes are denied at the gateway: the backend uploads over its private network with
 credentials that never leave it.
 
-## Why upstreams use literal hosts
+## Upstream resolution
 
-No `resolver` is configured, and `proxy_pass`/`grpc_pass` take literal hosts rather
-than variables. Docker Compose joins all Mayotee services to the shared external
-network `mate-net`; `dodol.local` resolves to this machine and reaches the published
-ports without `extra_hosts` entries.
+Nginx uses Docker's embedded resolver with `ipv6=off` and resolves upstream
+hostnames through variables at request time. `dodol.local` resolves to this machine
+and also advertises link-local/tailscale IPv6 addresses that containers cannot reach,
+so IPv6 answers are ignored. Docker Compose joins all Mayotee services to the shared
+external network `mate-net`; no `extra_hosts` entries are required.
 
 The defaults point at host-published services through `dodol.local`:
 
@@ -76,10 +77,6 @@ The defaults point at host-published services through `dodol.local`:
 - backend HTTP: `dodol.local:12501`
 - backend gRPC: `dodol.local:12502`
 - object storage: `dodol.local:9000`
-
-If an upstream is changed to a Compose service name, it is in Docker DNS. Switch
-that upstream to `resolver 127.0.0.11` plus a variable at the same time, or the
-gateway answers `502`.
 
 ## Run
 
