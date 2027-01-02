@@ -1,0 +1,12 @@
+.git
+.gitignore
+backend
+proxy
+**/node_modules
+**/target
+**/.svelte-kit
+**/build
+proto/dist
+**/.env
+**/.env.*
+!**/.env.example

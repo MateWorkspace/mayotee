@@ -197,9 +197,9 @@ importers:
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
-      '@sveltejs/adapter-auto':
-        specifier: ^10.0.0
-        version: 10.0.0(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.64.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(svelte@5.64.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))
+      '@sveltejs/adapter-node':
+        specifier: ^6.0.9
+        version: 6.0.9(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.64.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(svelte@5.64.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0))
       '@sveltejs/enhanced-img':
         specifier: ^1.0.1
         version: 1.0.2(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.64.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(@types/node@24.19.5)(svelte@5.64.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0))
@@ -728,10 +728,15 @@ packages:
     peerDependencies:
       acorn: ^8.9.0
 
-  '@sveltejs/adapter-auto@10.0.0':
-    resolution: {integrity: sha512-eWIy3jZ26eWEx6jDC02OeniQp1y/Yl6SjQwFeFLUaUtD9vMts37t/TNJgdJhxK2UIAMAvv4fAsAbXxvIKPBsAw==}
+  '@sveltejs/adapter-node@6.0.9':
+    resolution: {integrity: sha512-fX3lhc1xkpwS2Bv1YbH8DT3oagct45pB8ZufvaWmIbl6dKmUbEbH31sZ2ZWqdEFSMfmYJK2DTM5EgTfhiTH0sw==}
     peerDependencies:
-      '@sveltejs/kit': ^3.4.0
+      '@sveltejs/kit': ^3.0.0-next.0
+
+  '@sveltejs/adapter-server@0.3.0':
+    resolution: {integrity: sha512-ZHaUxVdZ7IR7I+FS0EpRH7KpADrYshA2pMc4lY4RVs+oR0HYFw+RTZf8n4qmIx8L+RIRAjGRRT+38ddNmzdYqA==}
+    peerDependencies:
+      vite: ^8.0.12
 
   '@sveltejs/enhanced-img@1.0.2':
     resolution: {integrity: sha512-P3UkrkxbISlEqrTlOPRVkbw/YAdOFN15Bo3ff96tJnymR04GSRWr+noNCoJowHErqq/AJZIi+rPIQOBVH9LXcA==}
@@ -2311,9 +2316,16 @@ snapshots:
     dependencies:
       acorn: 8.19.2
 
-  '@sveltejs/adapter-auto@10.0.0(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.64.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(svelte@5.64.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))':
+  '@sveltejs/adapter-node@6.0.9(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.64.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(svelte@5.64.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0))':
     dependencies:
+      '@sveltejs/adapter-server': 0.3.0(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0))
       '@sveltejs/kit': 3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.64.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(svelte@5.64.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0))
+    transitivePeerDependencies:
+      - vite
+
+  '@sveltejs/adapter-server@0.3.0(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0))':
+    dependencies:
+      vite: 8.4.6(@types/node@24.19.5)(jiti@2.7.0)
 
   '@sveltejs/enhanced-img@1.0.2(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.64.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(@types/node@24.19.5)(svelte@5.64.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0))':
     dependencies:
