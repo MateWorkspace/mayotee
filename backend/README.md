@@ -56,6 +56,16 @@ Key settings:
   `MAYOTEE_BE_GRPC_ADDR` (default `0.0.0.0:9090`, always enabled),
   `MAYOTEE_BE_HTTP_CORS_ORIGINS`, and `MAYOTEE_BE_PUBLIC_API_BASE_URL`.
 
+The migration `000003_seed_default_accounts` creates two bootstrap accounts:
+
+- `admin` — display name `Default Admin`, role `Administrator` with every
+  permission in the catalog.
+- `user` — display name `Default User`, default role `User` with no
+  administrative permissions.
+
+Only bcrypt hashes are stored for these accounts. The initial passwords are issued
+separately and are not committed to the repository; change them after first sign-in.
+
 ### Run locally
 
 ```bash

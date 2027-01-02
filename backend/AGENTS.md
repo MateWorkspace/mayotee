@@ -704,8 +704,13 @@ CORS origins), returning the assembled Axum router.
   - `000002_create_users_auths`: creates `roles`, `permissions`, `users`,
     `role_permission`, `base_auths`, `api_keys`, `email_verifications`,
     `password_resets` with indexes, constraints, and comments.
-- There is currently **no** `database/seeds/` directory and no production seed SQL.
-  Integration fixtures insert roles/permissions/users directly.
+  - `000003_seed_default_accounts`: seeds the full permission catalog, `admin`
+    and default `user` roles, all grants for the administrator, and the
+    `Default Admin` / `Default User` credential accounts with bcrypt hashes. The
+    plaintext bootstrap passwords are not stored in the repository.
+- There is no `database/seeds/` directory. Production seed data is owned by the
+  numbered migrations above; integration fixtures insert their own data after
+  resetting the seeded rows.
 - ERD documentation lives in `docs/erd/`: `main.dbml` declares the project and all
   relationships via `use * from './00001_users_and_auths'`; the numbered file declares
   tables/indexes; `main.dbdiagram` is a diagram artifact. Keep notes on tables aligned
