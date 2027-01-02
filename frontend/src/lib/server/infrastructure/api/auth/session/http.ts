@@ -7,7 +7,7 @@ import type {
 } from '../../../../domain/contracts/api/auth/session';
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
-import { withApiLogging } from '../../shared/error';
+import { withApiLogging } from '../../shared/with-api-logging';
 import type { HttpClient } from '../../shared/http-client';
 
 export class HttpAuthSessionApi implements AuthSessionApi {

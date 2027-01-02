@@ -4,7 +4,7 @@ import { VersionService } from '@mayotee/proto/mayotee/v1/misc/version_pb';
 import type { VersionApi, VersionResponse } from '../../../../domain/contracts/api/version/info';
 import type { Logger } from '../../../../domain/contracts/utility/logger';
 import type { AppContext } from '../../../../domain/models/app/context';
-import { withApiLogging } from '../../shared/error';
+import { withApiLogging } from '../../shared/with-api-logging';
 import type { GrpcClient } from '../../shared/grpc-client';
 
 export class GrpcVersionApi implements VersionApi {
